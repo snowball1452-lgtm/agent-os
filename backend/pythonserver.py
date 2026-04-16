@@ -12,6 +12,8 @@ from self_healing import SelfHealingEngine
 from swarm import SwarmOrchestrator
 from self_healing_patch import patch_self_healing
 from swarm_health_checks import add_swarm_checks
+from providers import ProviderManager
+from model_router import ModelRouter
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -51,6 +53,8 @@ _memory_instances: dict[str, SovereignMemoryProd] = {}
 _healing_engine = SelfHealingEngine()
 patch_self_healing(_healing_engine)
 _swarm = SwarmOrchestrator()
+_provider_manager = ProviderManager()
+_model_router = ModelRouter(_provider_manager)
 
 
 def get_memory(session_id: str = None) -> SovereignMemoryProd:
@@ -173,6 +177,55 @@ async def swarm_job_status(job_id: str):
         "status": job.status,
         "tasks": [t.__dict__ for t in job.tasks],
     }
+
+
+# ---------------------------------------------------------------------------
+# Provider / Model routes
+# ---------------------------------------------------------------------------
+
+class RouteRequest(BaseModel):
+    task_type: str
+    budget: float = 0.0
+
+
+@app.get("/providers")
+async def list_providers():
+    """List all registered providers."""
+    return {"providers": _provider_manager.list_providers()}
+
+
+@app.get("/providers/{provider_id}/models")
+async def list_provider_models(provider_id: str):
+    """List models for a specific provider."""
+    prov = _provider_manager.get_provider(provider_id)
+    if not prov:
+        raise HTTPException(status_code=404, detail=f"Provider '{provider_id}' not found")
+    return {"provider_id": provider_id, "models": [m.to_dict() for m in prov.models]}
+
+
+@app.post("/providers/discover")
+async def discover_models():
+    """Trigger model discovery across all providers."""
+    results = await _provider_manager.discover_all()
+    return {"discovered": results, "total_models": sum(results.values())}
+
+
+@app.get("/models")
+async def list_all_models():
+    """List all available models across all providers."""
+    return {"models": _provider_manager.list_all_models()}
+
+
+@app.post("/models/route")
+async def route_model(request: RouteRequest):
+    """Given a task type, return the recommended model."""
+    result = _model_router.route(request.task_type, request.budget)
+    if not result:
+        raise HTTPException(
+            status_code=404,
+            detail=f"No available model for task type '{request.task_type}'",
+        )
+    return {"routing": result, "task_type": request.task_type}
 
 
 if __name__ == "__main__":

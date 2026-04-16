@@ -16,6 +16,9 @@ import httpx
 import nats
 from nats.js.api import StreamConfig, RetentionPolicy
 
+from providers import ProviderManager
+from model_router import ModelRouter
+
 logger = logging.getLogger(__name__)
 
 OLLAMA_URL = os.getenv("OLLAMA_URL", "https://api.ollama.com")
@@ -67,11 +70,13 @@ class SwarmJob:
 
 
 class SwarmOrchestrator:
-    def __init__(self, memory=None):
+    def __init__(self, memory=None, provider_manager: Optional[ProviderManager] = None):
         self.memory = memory  # SovereignMemoryProd instance
         self._nc: Optional[nats.NATS] = None
         self._js = None
         self._jobs: Dict[str, SwarmJob] = {}
+        self._provider_manager = provider_manager or ProviderManager()
+        self._model_router = ModelRouter(self._provider_manager)
 
     async def connect(self):
         """Connect to NATS and set up JetStream streams."""
@@ -323,11 +328,30 @@ class SwarmOrchestrator:
         return job
 
     async def publish_tasks(self, job: SwarmJob):
-        """Publish all tasks from a job to NATS JetStream."""
+        """Publish all tasks from a job to NATS JetStream.
+
+        Each task is enriched with routed provider info (base_url, api_key,
+        chat_model_class) so workers use the correct endpoint.
+        """
         if not self._js:
             raise RuntimeError("Not connected to NATS")
         for task in job.tasks:
-            await self._js.publish(f"TASKS.{task.type}", json.dumps(asdict(task)).encode())
+            task_data = asdict(task)
+            # Use model router to resolve provider details for each task
+            routing = self._model_router.route(task.type, budget=task.budget)
+            if routing:
+                task_data["routed_provider_id"] = routing["provider_id"]
+                task_data["routed_model_id"] = routing["model_id"]
+                task_data["routed_base_url"] = routing["base_url"]
+                task_data["routed_api_key"] = routing["api_key"]
+                task_data["routed_chat_model_class"] = routing["chat_model_class"]
+                logger.info(
+                    "[swarm] task %s routed to %s/%s",
+                    task.id, routing["provider_id"], routing["model_id"],
+                )
+            else:
+                logger.warning("[swarm] task %s: no provider routed, using original model", task.id)
+            await self._js.publish(f"TASKS.{task.type}", json.dumps(task_data).encode())
         job.status = "published"
         logger.info(f"Published {len(job.tasks)} tasks for job {job.id}")
 
