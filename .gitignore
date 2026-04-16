@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.dart_tool/
+.build/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+pubspec.lock
+.sovereign_memory/
+.sovereign_memory_prod/
+__pycache__/
+*.pyc
+.env
