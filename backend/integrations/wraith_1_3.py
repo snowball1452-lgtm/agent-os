@@ -2,6 +2,7 @@
 # FILE: wraith.py (Part 3 of 4)
 # ============================================================
 
+class StageLayer:
     async def observe(self, page: Page, instruction: str = "") -> list[dict]:
         url = page.url
         title = await page.title()

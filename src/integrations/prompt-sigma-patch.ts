@@ -1,5 +1,15 @@
 import type { MemorySearchResult } from "./sovereign-bridge";
 
+let sigmaPatchApplied = false;
+
+export function patchPromptWithSigma(): void {
+  sigmaPatchApplied = true;
+}
+
+export function isPromptSigmaPatchApplied(): boolean {
+  return sigmaPatchApplied;
+}
+
 export function formatMemoriesForPrompt(memories: MemorySearchResult[]): string {
   if (!memories.length) return "";
   const lines = memories.map((m) => {

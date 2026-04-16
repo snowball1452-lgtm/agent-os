@@ -83,7 +83,23 @@ class WitnessLayer:
         extracted = await self.stage.extract(
             page,
             instruction="Extract any code patterns, programming concepts, or technical knowledge visible on this page. Include the programming language, a summary of the pattern, and any code snippets.",
-            schema={"type": "object", "properties": {"patterns": {"type": "array", "items": {"type": "object", "properties": {"language": {"type": "string"}, "pattern_type": {"type": "string"}, "code_snippet": {"type": "string"}, "explanation": {"type": "string"}}}}},
+            schema={
+                "type": "object",
+                "properties": {
+                    "patterns": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "language": {"type": "string"},
+                                "pattern_type": {"type": "string"},
+                                "code_snippet": {"type": "string"},
+                                "explanation": {"type": "string"},
+                            },
+                        },
+                    },
+                },
+            },
         )
 
         for pattern in extracted.get("patterns", []):

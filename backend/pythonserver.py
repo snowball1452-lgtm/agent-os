@@ -116,9 +116,18 @@ async def prove_memory(request: ProveRequest):
 
 @app.get("/memory/prove/{address}")
 async def prove_memory_get(address: str, session_id: Optional[str] = None):
-    mem = get_memory(session_id)
-    proof = mem.prove(address)
-    return proof.__dict__
+    try:
+        mem = get_memory(session_id)
+        proof = mem.prove(address)
+        return {
+            "address": proof.address,
+            "leaf_hash": proof.leaf_hash,
+            "root_hash": proof.root_hash,
+            "valid": proof.valid,
+            "failure_reason": proof.failure_reason,
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
 
 
 @app.post("/memory/verify")
