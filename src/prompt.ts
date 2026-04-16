@@ -1,6 +1,6 @@
-import type { SessionDepth, Skill } from "./types";
-import { formatMemoriesForPrompt } from "./integrations/prompt-sigma-patch";
-import type { MemorySearchResult } from "./integrations/sovereign-bridge";
+import type { SessionDepth, Skill } from "./types.js";
+import { formatMemoriesForPrompt } from "./integrations/prompt-sigma-patch.js";
+import type { MemorySearchResult } from "./integrations/sovereign-bridge.js";
 
 export interface BuildPromptOptions {
   workspaceDir: string;

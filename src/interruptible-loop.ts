@@ -1,7 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
-import { registry } from "./tools";
-import { buildSystemPrompt } from "./prompt";
-import type { Session, ToolDef, ToolContext, ContentBlock } from "./types";
+import { registry } from "./tools.js";
+import { buildSystemPrompt } from "./prompt.js";
+import type { Session, ToolDef, ToolContext, ContentBlock } from "./types.js";
 
 export interface Checkpoint { id: string; step: number; phase: "pre_llm" | "post_llm" | "pre_tool" | "post_tool" | "complete"; messages: any[]; pendingToolCalls: any[]; completedToolResults: any[]; timestamp: number; metadata: Record<string, unknown> }
 export interface InterruptSignal { type: "user_message" | "cancel" | "redirect" | "timeout"; payload?: string; timestamp: number }

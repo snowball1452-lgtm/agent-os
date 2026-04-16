@@ -1,5 +1,5 @@
-import type { ToolContext } from "./types";
-import { registry } from "./tools";
+import type { ToolContext } from "./types.js";
+import { registry } from "./tools.js";
 
 export interface Intent {
   name: string;

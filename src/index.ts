@@ -1,12 +1,12 @@
 import { createInterface } from "node:readline/promises";
 import { stdin as input, stdout as output } from "node:process";
 import { Worker } from "node:worker_threads";
-import { runInterruptibleLoop, createInterruptChannel } from "./interruptible-loop";
-import { IntentEngine, registerIntentTool } from "./intent-engine";
-import { isHealthy as sovereignHealthy } from "./integrations/sovereign-bridge";
-import { patchPromptWithSigma } from "./integrations/prompt-sigma-patch";
-import { initSwarmSignals, shutdownSwarmSignals } from "./integrations/swarm-signals";
-import type { Session } from "./types";
+import { runInterruptibleLoop, createInterruptChannel } from "./interruptible-loop.js";
+import { IntentEngine, registerIntentTool } from "./intent-engine.js";
+import { isHealthy as sovereignHealthy } from "./integrations/sovereign-bridge.js";
+import { patchPromptWithSigma } from "./integrations/prompt-sigma-patch.js";
+import { initSwarmSignals, shutdownSwarmSignals } from "./integrations/swarm-signals.js";
+import type { Session } from "./types.js";
 
 const memory: string[] = [];
 const engine = new IntentEngine();

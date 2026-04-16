@@ -40,6 +40,10 @@ class ProveRequest(BaseModel):
     session_id: Optional[str] = None
 
 
+class VerifyRequest(BaseModel):
+    session_id: Optional[str] = None
+
+
 app = FastAPI(title="Sovereign Memory API", version="2.1.0")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
 
@@ -131,8 +135,8 @@ async def prove_memory_get(address: str, session_id: Optional[str] = None):
 
 
 @app.post("/memory/verify")
-async def verify_all(session_id: Optional[str] = None):
-    return get_memory(session_id).verify_all()
+async def verify_all(request: VerifyRequest):
+    return get_memory(request.session_id).verify_all()
 
 
 @app.get("/memory/status")

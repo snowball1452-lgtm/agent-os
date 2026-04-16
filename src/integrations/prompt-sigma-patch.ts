@@ -1,4 +1,4 @@
-import type { MemorySearchResult } from "./sovereign-bridge";
+import type { MemorySearchResult } from "./sovereign-bridge.js";
 
 let sigmaPatchApplied = false;
 

@@ -1,6 +1,6 @@
 import { readdir, readFile, stat } from "fs/promises";
 import { resolve } from "path";
-import type { Skill } from "./types";
+import type { Skill } from "./types.js";
 
 export async function loadSkills(workspaceDir: string): Promise<Skill[]> {
   const skillsDir = resolve(workspaceDir, ".agent", "skills");

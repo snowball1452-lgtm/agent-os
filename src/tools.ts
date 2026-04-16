@@ -1,6 +1,6 @@
-import type { SessionDepth, ToolDef } from "./types";
-import { search as searchMemoryBridge, saveMemory } from "./integrations/sovereign-bridge";
-import { checkWitnessGate } from "./integrations/witness-gate";
+import type { SessionDepth, ToolDef } from "./types.js";
+import { search as searchMemoryBridge, saveMemory } from "./integrations/sovereign-bridge.js";
+import { checkWitnessGate } from "./integrations/witness-gate.js";
 
 export class ToolRegistry {
   private tools = new Map<string, ToolDef>();
