@@ -18,12 +18,10 @@ from nats.js.api import StreamConfig, RetentionPolicy
 
 from providers import ProviderManager
 from model_router import ModelRouter
+from ai_client import call_ai
 
 logger = logging.getLogger(__name__)
 
-OLLAMA_URL = os.getenv("OLLAMA_URL", "https://api.ollama.com")
-OLLAMA_KEY = os.getenv("OLLAMA_API_KEY", "")
-ANTHROPIC_KEY = os.getenv("ANTHROPIC_API_KEY", "")
 NATS_URL = os.getenv("NATS_URL", "nats://localhost:4222")
 
 DECOMPOSE_PROMPT = """You are a task decomposition engine. Given a user's goal,
@@ -67,6 +65,20 @@ class SwarmJob:
     created_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
     completed_at: Optional[str] = None
     error: Optional[str] = None
+
+
+# ---------------------------------------------------------------------------
+# Fallback chain for the decomposer
+# ---------------------------------------------------------------------------
+# The decomposer needs a smart model that outputs valid JSON.
+# We try providers in order: Ollama cloud → NVIDIA → Anthropic.
+# Each entry: (provider_id, model_id)
+DECOMPOSE_FALLBACK_CHAIN = [
+    ("nvidia", "meta/llama-3.3-70b-instruct"),    # fast, reliable JSON output
+    ("nvidia", "meta/llama-3.1-405b-instruct"),   # stronger but slower fallback
+    ("ollama", "deepseek-v3.2:cloud"),            # Ollama cloud (can be slow)
+    ("anthropic", "claude-sonnet-4-5"),           # Anthropic (needs API key)
+]
 
 
 class SwarmOrchestrator:
@@ -157,121 +169,111 @@ class SwarmOrchestrator:
 
         raise ValueError("Unable to parse JSON from AI response, including regex fallback")
 
-    async def _call_ai(
+    def _resolve_decompose_provider(self) -> Optional[Dict[str, Any]]:
+        """
+        Walk the decomposer fallback chain and return the first available
+        provider + model that has a valid API key configured.
+
+        Returns dict with: provider_id, model_id, base_url, api_key, chat_model_class
+        """
+        for provider_id, model_id in DECOMPOSE_FALLBACK_CHAIN:
+            prov = self._provider_manager.get_provider(provider_id)
+            if not prov:
+                continue
+            if prov.require_api_key and not prov.api_key:
+                logger.debug("[swarm] skipping %s — no API key", provider_id)
+                continue
+            logger.info(
+                "[swarm] decomposer resolved to %s/%s (class=%s)",
+                provider_id, model_id, prov.chat_model_class,
+            )
+            return {
+                "provider_id": provider_id,
+                "model_id": model_id,
+                "base_url": prov.base_url,
+                "api_key": prov.api_key,
+                "chat_model_class": prov.chat_model_class,
+            }
+
+        # Also try the ModelRouter's "synthesize" routing as last resort
+        routed = self._model_router.route("synthesize")
+        if routed:
+            logger.info(
+                "[swarm] decomposer using ModelRouter synthesize fallback: %s/%s",
+                routed["provider_id"], routed["model_id"],
+            )
+            return routed
+
+        return None
+
+    async def _call_ai_routed(
         self,
         *,
         system_prompt: str,
         user_prompt: str,
-        model: str,
         max_tokens: int = 4096,
         parse_json: bool = False,
         expected_json: str = "object",
     ) -> Any:
         """
-        Robust AI caller with retry/backoff semantics.
-        Retries: timeout/network/429/5xx
-        No retry: other 4xx (except 429)
-
-        If parse_json=True, the response is JSON-parsed with regex fallback.
+        Call AI using the ModelRouter fallback chain.
+        Uses the unified ai_client.call_ai for OpenAI-compatible providers.
         """
-        if not ANTHROPIC_KEY:
-            raise RuntimeError("ANTHROPIC_API_KEY is not configured")
+        routing = self._resolve_decompose_provider()
+        if not routing:
+            raise RuntimeError(
+                "No AI provider available for decomposition. "
+                "Configure at least one of: OLLAMA_API_KEY, NVIDIA_API_KEY, ANTHROPIC_API_KEY"
+            )
 
-        max_attempts = 5
-        url = "https://api.anthropic.com/v1/messages"
-        headers = {
-            "x-api-key": ANTHROPIC_KEY,
-            "anthropic-version": "2023-06-01",
-            "content-type": "application/json",
-        }
-        payload = {
-            "model": model,
-            "max_tokens": max_tokens,
-            "system": system_prompt,
-            "messages": [{"role": "user", "content": user_prompt}],
-        }
+        provider_id = routing["provider_id"]
+        model_id = routing["model_id"]
+        base_url = routing["base_url"]
+        api_key = routing["api_key"]
+        chat_class = routing["chat_model_class"]
 
-        for attempt in range(1, max_attempts + 1):
-            logger.info("[swarm.ai] attempt=%s/%s model=%s", attempt, max_attempts, model)
-            try:
-                timeout = httpx.Timeout(timeout=60.0, connect=10.0)
-                async with httpx.AsyncClient(timeout=timeout) as client:
-                    resp = await client.post(url, headers=headers, json=payload)
+        logger.info(
+            "[swarm.ai] calling %s/%s via %s-compatible API at %s",
+            provider_id, model_id, chat_class, base_url,
+        )
 
-                status_code = resp.status_code
-                if status_code == 429 or status_code >= 500:
-                    body_preview = (resp.text or "")[:400]
-                    logger.warning(
-                        "[swarm.ai] retryable HTTP status=%s attempt=%s body=%s",
-                        status_code,
-                        attempt,
-                        body_preview,
-                    )
-                    if attempt >= max_attempts:
-                        resp.raise_for_status()
-                    delay = self._compute_backoff_seconds(attempt)
-                    logger.info("[swarm.ai] sleeping %.2fs before retry", delay)
-                    await asyncio.sleep(delay)
-                    continue
+        # Normalize base_url to include /v1 for OpenAI-compatible endpoints
+        api_base = base_url.rstrip("/")
+        if chat_class == "openai":
+            # Ollama cloud: https://api.ollama.com -> https://api.ollama.com/v1
+            # NVIDIA: https://integrate.api.nvidia.com/v1 -> already has /v1
+            if not api_base.endswith("/v1"):
+                api_base = f"{api_base}/v1"
 
-                if 400 <= status_code < 500:
-                    body_preview = (resp.text or "")[:400]
-                    logger.error(
-                        "[swarm.ai] non-retryable HTTP status=%s attempt=%s body=%s",
-                        status_code,
-                        attempt,
-                        body_preview,
-                    )
-                    resp.raise_for_status()
+        text = await call_ai(
+            base_url=api_base,
+            api_key=api_key,
+            model=model_id,
+            system_prompt=system_prompt,
+            user_message=user_prompt,
+            max_tokens=max_tokens,
+            temperature=0.3,
+            max_attempts=5,
+            timeout_seconds=90.0,
+        )
 
-                resp.raise_for_status()
-                data = resp.json()
-                content = data.get("content") or []
-                if not content or "text" not in content[0]:
-                    raise ValueError("Anthropic response missing content text")
+        if not parse_json:
+            return text
 
-                text = content[0]["text"]
-                logger.info("[swarm.ai] successful response received on attempt=%s", attempt)
-
-                if not parse_json:
-                    return text
-
-                try:
-                    parsed = json.loads(text)
-                    logger.info("[swarm.ai] JSON parse succeeded without fallback")
-                    return parsed
-                except json.JSONDecodeError as parse_error:
-                    logger.warning("[swarm.ai] direct JSON parse failed: %s; attempting regex fallback", parse_error)
-                    parsed = self._extract_json_with_regex_fallback(text, expect=expected_json)
-                    logger.info("[swarm.ai] JSON parse succeeded via regex fallback")
-                    return parsed
-
-            except (httpx.TimeoutException, httpx.NetworkError) as exc:
-                logger.warning("[swarm.ai] transient network/timeout error on attempt=%s: %s", attempt, exc)
-                if attempt >= max_attempts:
-                    logger.error("[swarm.ai] exhausted retries after transient failure")
-                    raise
-                delay = self._compute_backoff_seconds(attempt)
-                logger.info("[swarm.ai] sleeping %.2fs before retry", delay)
-                await asyncio.sleep(delay)
-
-            except httpx.HTTPStatusError as exc:
-                status = exc.response.status_code if exc.response is not None else None
-                if status == 429 or (status is not None and status >= 500):
-                    logger.warning("[swarm.ai] retryable HTTPStatusError status=%s attempt=%s", status, attempt)
-                    if attempt >= max_attempts:
-                        logger.error("[swarm.ai] exhausted retries for HTTP status=%s", status)
-                        raise
-                    delay = self._compute_backoff_seconds(attempt)
-                    logger.info("[swarm.ai] sleeping %.2fs before retry", delay)
-                    await asyncio.sleep(delay)
-                    continue
-
-                logger.error("[swarm.ai] non-retryable HTTPStatusError status=%s: %s", status, exc)
-                raise
+        try:
+            parsed = json.loads(text)
+            logger.info("[swarm.ai] JSON parse succeeded without fallback")
+            return parsed
+        except json.JSONDecodeError as e:
+            logger.warning(
+                "[swarm.ai] direct JSON parse failed: %s; attempting regex fallback", e
+            )
+            parsed = self._extract_json_with_regex_fallback(text, expect=expected_json)
+            logger.info("[swarm.ai] JSON parse succeeded via regex fallback")
+            return parsed
 
     async def decompose(self, goal: str, use_memory: bool = True) -> SwarmJob:
-        """Decompose a goal into parallel tasks. Single LLM call."""
+        """Decompose a goal into parallel tasks using the best available AI provider."""
         job = SwarmJob(goal=goal)
 
         # Query past decompositions from memory for context
@@ -283,12 +285,11 @@ class SwarmOrchestrator:
                 for p in past:
                     memory_context += f"- {p['content'][:200]}\n"
 
-        # Call Claude Opus for decomposition (the ONE frontier call)
+        # Call AI for decomposition — routes through fallback chain
         try:
-            raw_tasks = await self._call_ai(
+            raw_tasks = await self._call_ai_routed(
                 system_prompt=DECOMPOSE_PROMPT,
                 user_prompt=f"Goal: {goal}{memory_context}",
-                model="claude-opus-4-6-20250415",
                 max_tokens=4096,
                 parse_json=True,
                 expected_json="array",
