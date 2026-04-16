@@ -205,6 +205,12 @@ class StageLayer:
         self.config = config
         self.client = http_client
 
+    @staticmethod
+    def _backoff_with_jitter(attempt: int, base: float = 1.0, cap: float = 20.0) -> float:
+        exponential = min(cap, base * (2 ** max(0, attempt - 1)))
+        jitter = random.uniform(0.0, exponential * 0.35)
+        return exponential + jitter
+
     async def _call_ai(self, system: str, prompt: str, max_tokens: int = 1500) -> str:
         if not self.config.ai_api_key:
             log.warning("[stage] No AI API key configured")
@@ -221,12 +227,59 @@ class StageLayer:
             payload = {"model": self.config.ai_model, "max_tokens": max_tokens, "temperature": self.config.agent_temperature, "messages": [{"role": "system", "content": system}, {"role": "user", "content": prompt}]}
             url = f"{base}/chat/completions"
 
-        try:
-            resp = await self.client.post(url, headers=headers, json=payload, timeout=60)
-            data = resp.json()
-            if self.config.ai_provider == "anthropic":
-                return data["content"][0]["text"]
-            return data["choices"][0]["message"]["content"]
-        except Exception as e:
-            log.error(f"[stage] AI call failed: {e}")
-            return "{}"
+        max_attempts = 5
+
+        for attempt in range(1, max_attempts + 1):
+            log.info("[stage] AI attempt=%s/%s provider=%s model=%s", attempt, max_attempts, self.config.ai_provider, self.config.ai_model)
+            try:
+                resp = await self.client.post(url, headers=headers, json=payload, timeout=60)
+
+                status_code = resp.status_code
+                if status_code == 429 or status_code >= 500:
+                    log.warning("[stage] Retryable HTTP status=%s on attempt=%s", status_code, attempt)
+                    if attempt >= max_attempts:
+                        resp.raise_for_status()
+                    delay = self._backoff_with_jitter(attempt)
+                    log.info("[stage] Sleeping %.2fs before retry", delay)
+                    await asyncio.sleep(delay)
+                    continue
+
+                if 400 <= status_code < 500:
+                    log.error("[stage] Non-retryable HTTP status=%s body=%s", status_code, (resp.text or "")[:400])
+                    resp.raise_for_status()
+
+                resp.raise_for_status()
+                data = resp.json()
+                if self.config.ai_provider == "anthropic":
+                    return data["content"][0]["text"]
+                return data["choices"][0]["message"]["content"]
+
+            except (httpx.TimeoutException, httpx.NetworkError) as e:
+                log.warning("[stage] Transient network/timeout error attempt=%s: %s", attempt, e)
+                if attempt >= max_attempts:
+                    log.error("[stage] Exhausted retries after network/timeout errors")
+                    return "{}"
+                delay = self._backoff_with_jitter(attempt)
+                log.info("[stage] Sleeping %.2fs before retry", delay)
+                await asyncio.sleep(delay)
+
+            except httpx.HTTPStatusError as e:
+                status_code = e.response.status_code if e.response is not None else None
+                if status_code == 429 or (status_code is not None and status_code >= 500):
+                    log.warning("[stage] Retryable HTTPStatusError status=%s attempt=%s", status_code, attempt)
+                    if attempt >= max_attempts:
+                        log.error("[stage] Exhausted retries for HTTP status=%s", status_code)
+                        return "{}"
+                    delay = self._backoff_with_jitter(attempt)
+                    log.info("[stage] Sleeping %.2fs before retry", delay)
+                    await asyncio.sleep(delay)
+                    continue
+
+                log.error("[stage] Non-retryable HTTPStatusError status=%s error=%s", status_code, e)
+                return "{}"
+
+            except Exception as e:
+                log.error("[stage] AI call failed with non-retryable error: %s", e)
+                return "{}"
+
+        return "{}"

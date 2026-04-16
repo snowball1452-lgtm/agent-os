@@ -90,7 +90,7 @@ Runtime hooks applied in `backend/pythonserver.py`:
 - Node 18+ (or Bun 1.0+)
 - Flutter 3.22+
 - Rust stable (for `agent-core` build)
-- Optional: NATS server (`nats://localhost:4222`)
+- NATS server binary available in `PATH` (`nats-server`)
 
 ## Environment
 
@@ -127,6 +127,15 @@ Key variables:
 ```bash
 ./start-all.sh
 ```
+
+### NATS startup behavior (native binary)
+
+- `scripts/start-backend.sh` and `scripts/start-all.sh` now use native NATS startup:
+  - `nats-server -js -p 4222 -m 8222 &`
+- Both scripts run a health check before proceeding:
+  - `curl -fsS http://localhost:8222/varz`
+- If NATS is already healthy, scripts reuse the existing instance.
+- If NATS does not become healthy, startup exits with an error.
 
 ## API Smoke Checks
 
