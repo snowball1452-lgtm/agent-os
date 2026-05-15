@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agent OS - Investigative Primitives Skill Matrix</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'SF Mono', 'Monaco', 'Inconsolata', 'Fira Code', monospace;
+            background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 100%);
+            color: #e0e0e0;
+            padding: 40px 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+        
+        h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #00f5ff, #b06eff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .subtitle {
+            font-size: 1.2em;
+            color: #8899aa;
+            margin-bottom: 20px;
+        }
+        
+        .tagline {
+            font-size: 0.9em;
+            color: #5566aa;
+            font-style: italic;
+        }
+        
+        .matrix-container {
+            background: rgba(30, 35, 55, 0.8);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+            margin-bottom: 40px;
+        }
+        
+        .matrix-grid {
+            display: grid;
+            grid-template-columns: 200px repeat(auto-fit, minmax(180px, 1fr));
+            gap: 2px;
+            background: #151925;
+            border: 2px solid #2a3350;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .cell {
+            background: #1e2338;
+            padding: 20px;
+            min-height: 120px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .cell:hover {
+            background: #2a3350;
+            transform: translateY(-2px);
+            z-index: 10;
+        }
+        
+        .header-cell {
+            background: linear-gradient(135deg, #2a3350, #3a4570);
+            font-weight: bold;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .primitive-cell {
+            background: linear-gradient(90deg, #2a3350, #3a4570);
+            justify-content: flex-start;
+            align-items: flex-start;
+            text-align: left;
+        }
+        
+        .skill-cell {
+            cursor: pointer;
+        }
+        
+        .skill-cell.exists {
+            background: linear-gradient(135deg, #1e4d5f, #2a6b7f);
+        }
+        
+        .skill-cell.exists:hover {
+            background: linear-gradient(135deg, #2a6b7f, #3a8b9f);
+            box-shadow: 0 5px 20px rgba(0, 245, 255, 0.3);
+        }
+        
+        .skill-icon {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+        
+        .skill-name {
+            font-size: 0.85em;
+            font-weight: 600;
+            color: #00f5ff;
+        }
+        
+        .coming-soon {
+            font-size: 0.7em;
+            color: #556688;
+            font-style: italic;
+        }
+        
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .legend-box {
+            width: 30px;
+            height: 30px;
+            border-radius: 5px;
+        }
+        
+        .legend-box.implemented {
+            background: linear-gradient(135deg, #1e4d5f, #2a6b7f);
+        }
+        
+        .legend-box.future {
+            background: #1e2338;
+            border: 2px solid #2a3350;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .modal.show {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: linear-gradient(135deg, #1a1f3a, #2a3350);
+            border-radius: 15px;
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+            animation: slideIn 0.3s ease;
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .modal-title {
+            font-size: 1.8em;
+            color: #00f5ff;
+        }
+        
+        .close-btn {
+            font-size: 2em;
+            cursor: pointer;
+            color: #8899aa;
+            background: none;
+            border: none;
+        }
+        
+        .close-btn:hover {
+            color: #00f5ff;
+        }
+        
+        .modal-body {
+            line-height: 1.6;
+        }
+        
+        .modal-section {
+            margin-bottom: 20px;
+        }
+        
+        .modal-section h3 {
+            color: #b06eff;
+            margin-bottom: 10px;
+        }
+        
+        .modal-section ul {
+            list-style: none;
+            padding-left: 20px;
+        }
+        
+        .modal-section li:before {
+            content: "▹ ";
+            color: #00f5ff;
+            font-weight: bold;
+        }
+        
+        .architecture-diagram {
+            background: rgba(30, 35, 55, 0.6);
+            border-radius: 15px;
+            padding: 30px;
+            margin-top: 40px;
+        }
+        
+        .diagram-title {
+            font-size: 1.5em;
+            color: #b06eff;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .flow-diagram {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .flow-step {
+            flex: 1;
+            background: linear-gradient(135deg, #2a3350, #3a4570);
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            min-width: 150px;
+        }
+        
+        .flow-arrow {
+            font-size: 2em;
+            color: #00f5ff;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 40px;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #2a3350, #3a4570);
+            border-radius: 10px;
+            padding: 25px;
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 3em;
+            color: #00f5ff;
+            font-weight: bold;
+        }
+        
+        .stat-label {
+            color: #8899aa;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>⚡ Investigative Primitives Matrix ⚡</h1>
+            <p class="subtitle">Agent OS Skill Ecosystem</p>
+            <p class="tagline">"The same five phases. Infinite domains."</p>
+        </header>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number">4</div>
+                <div class="stat-label">Primitive Skills</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">7</div>
+                <div class="stat-label">Domain Bindings</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">∞</div>
+                <div class="stat-label">Possible Skills</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">5</div>
+                <div class="stat-label">Investigation Phases</div>
+            </div>
+        </div>
+        
+        <div class="matrix-container">
+            <h2 style="text-align: center; margin-bottom: 30px; color: #b06eff;">Primitive × Domain Matrix</h2>
+            <div class="matrix-grid" id="matrix">
+                <!-- Grid will be generated by JavaScript -->
+            </div>
+            <div class="legend">
+                <div class="legend-item">
+                    <div class="legend-box implemented"></div>
+                    <span>Implemented</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-box future"></div>
+                    <span>Future Binding</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="architecture-diagram">
+            <h2 class="diagram-title">🔄 Self-Healing Loop</h2>
+            <div class="flow-diagram">
+                <div class="flow-step">
+                    <div style="font-size: 2em;">🔍</div>
+                    <strong>Ghidra Scan</strong>
+                    <p style="font-size: 0.8em; color: #8899aa; margin-top: 10px;">Static analysis flags issues</p>
+                </div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-step">
+                    <div style="font-size: 2em;">🧠</div>
+                    <strong>Primitive Investigates</strong>
+                    <p style="font-size: 0.8em; color: #8899aa; margin-top: 10px;">5-phase method runs</p>
+                </div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-step">
+                    <div style="font-size: 2em;">🔧</div>
+                    <strong>Self-Healing Fixes</strong>
+                    <p style="font-size: 0.8em; color: #8899aa; margin-top: 10px;">Automated repair applied</p>
+                </div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-step">
+                    <div style="font-size: 2em;">✅</div>
+                    <strong>Ghidra Verifies</strong>
+                    <p style="font-size: 0.8em; color: #8899aa; margin-top: 10px;">Confirms issue resolved</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="modal" id="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="modalTitle"></h2>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="modalBody"></div>
+        </div>
+    </div>
+    
+    <script>
+        const primitives = [
+            {
+                name: "Live System Debugging",
+                icon: "🔍",
+                description: "Debug any host-resident system where config edits don't stick or multiple processes race.",
+                phases: ["Sentinel-verify writes", "Inventory before mutating", "Trace from artifact", "One instance", "Verify with live request"]
+            },
+            {
+                name: "Reverse Engineering",
+                icon: "🔓",
+                description: "Analyze compiled binaries and obfuscated code to understand behavior without source.",
+                phases: ["Verify analysis env", "Static inventory", "Runtime artifact trace", "Isolate behaviors", "Verify understanding"]
+            },
+            {
+                name: "Code Change Under Uncertainty",
+                icon: "🧬",
+                description: "Safely edit unfamiliar codebases. Prevents 'I fixed X but broke Y' failures.",
+                phases: ["Prove build works", "Read actual code", "Write failing test", "One variable change", "Verify positive & negative"]
+            },
+            {
+                name: "Safe Destructive Operation",
+                icon: "🛡️",
+                description: "Execute deletions, overwrites, migrations without data loss through sentinel verification.",
+                phases: ["Sentinel-verify paths", "Dry run with logging", "Backup before destruction", "Execute with transaction", "Verify destruction intent"]
+            }
+        ];
+        
+        const domains = [
+            {name: "DevOps", icon: "⚙️"},
+            {name: "Security", icon: "🔐"},
+            {name: "Content", icon: "✍️"},
+            {name: "Data", icon: "📊"},
+            {name: "Finance", icon: "💰"},
+            {name: "Legal", icon: "⚖️"},
+            {name: "Medical", icon: "🏥"}
+        ];
+        
+        const implementations = {
+            "Live System Debugging": {
+                "DevOps": {name: "agent-os-doctor", desc: "Diagnose Agent OS kernel, memory bridge, NATS queue issues"},
+                "Security": {name: "intrusion-analyst", desc: "Investigate security incidents and trace attack vectors"},
+                "Content": {name: "cms-doctor", desc: "Debug CMS deployments and content pipeline failures"}
+            },
+            "Reverse Engineering": {
+                "Security": {name: "malware-analyst", desc: "Analyze suspicious executables and identify IOCs"},
+                "DevOps": {name: "binary-auditor", desc: "Audit third-party binaries for supply chain security"}
+            },
+            "Code Change Under Uncertainty": {
+                "DevOps": {name: "legacy-refactor", desc: "Safely modernize legacy codebases"},
+                "Security": {name: "vuln-patcher", desc: "Patch security vulnerabilities in unfamiliar code"}
+            },
+            "Safe Destructive Operation": {
+                "DevOps": {name: "migration-tool", desc: "Database migrations and infrastructure changes"},
+                "Data": {name: "gdpr-eraser", desc: "Compliant data deletion with audit trails"},
+                "Finance": {name: "ledger-archiver", desc: "Archive financial records with retention policies"},
+                "Legal": {name: "document-retention", desc: "Legal hold and document lifecycle management"}
+            }
+        };
+        
+        function generateMatrix() {
+            const matrix = document.getElementById('matrix');
+            
+            // Header row
+            matrix.appendChild(createCell('', 'header-cell'));
+            domains.forEach(domain => {
+                const cell = createCell(`${domain.icon}\n${domain.name}`, 'header-cell');
+                matrix.appendChild(cell);
+            });
+            
+            // Primitive rows
+            primitives.forEach(primitive => {
+                // Primitive name cell
+                const primCell = createCell(`${primitive.icon}\n${primitive.name}`, 'primitive-cell');
+                matrix.appendChild(primCell);
+                
+                // Skill cells
+                domains.forEach(domain => {
+                    const impl = implementations[primitive.name]?.[domain.name];
+                    const cell = createSkillCell(primitive, domain, impl);
+                    matrix.appendChild(cell);
+                });
+            });
+        }
+        
+        function createCell(content, className) {
+            const cell = document.createElement('div');
+            cell.className = `cell ${className}`;
+            cell.innerHTML = content.replace('\n', '<br>');
+            return cell;
+        }
+        
+        function createSkillCell(primitive, domain, impl) {
+            const cell = document.createElement('div');
+            cell.className = `cell skill-cell ${impl ? 'exists' : ''}`;
+            
+            if (impl) {
+                cell.innerHTML = `
+                    <div class="skill-icon">✓</div>
+                    <div class="skill-name">${impl.name}</div>
+                `;
+                cell.onclick = () => showModal(primitive, domain, impl);
+            } else {
+                cell.innerHTML = `<div class="coming-soon">Future</div>`;
+            }
+            
+            return cell;
+        }
+        
+        function showModal(primitive, domain, impl) {
+            const modal = document.getElementById('modal');
+            const title = document.getElementById('modalTitle');
+            const body = document.getElementById('modalBody');
+            
+            title.textContent = impl.name;
+            
+            body.innerHTML = `
+                <div class="modal-section">
+                    <h3>📋 Description</h3>
+                    <p>${impl.desc}</p>
+                </div>
+                
+                <div class="modal-section">
+                    <h3>🧬 Primitive: ${primitive.name}</h3>
+                    <p>${primitive.description}</p>
+                </div>
+                
+                <div class="modal-section">
+                    <h3>🔄 Investigation Phases</h3>
+                    <ul>
+                        ${primitive.phases.map(phase => `<li>${phase}</li>`).join('')}
+                    </ul>
+                </div>
+                
+                <div class="modal-section">
+                    <h3>🎯 Domain: ${domain.icon} ${domain.name}</h3>
+                    <p>This skill applies the <strong>${primitive.name}</strong> investigative method to ${domain.name}-specific problems.</p>
+                </div>
+                
+                <div class="modal-section" style="background: rgba(0, 245, 255, 0.1); padding: 15px; border-radius: 8px; margin-top: 20px;">
+                    <strong style="color: #00f5ff;">💡 The Pattern</strong><br>
+                    <span style="color: #8899aa;">One primitive method × Many domain bindings = Infinite useful skills</span>
+                </div>
+            `;
+            
+            modal.classList.add('show');
+        }
+        
+        function closeModal() {
+            document.getElementById('modal').classList.remove('show');
+        }
+        
+        // Close modal on outside click
+        document.getElementById('modal').onclick = function(e) {
+            if (e.target === this) closeModal();
+        };
+        
+        // Generate matrix on load
+        generateMatrix();
+    </script>
+</body>
+</html>

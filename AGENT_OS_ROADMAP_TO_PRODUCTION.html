@@ -1,0 +1,2905 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Agent OS — Roadmap to Production</title>
+<style>
+@page { size: A4; margin: 20mm 18mm 20mm 18mm; }
+* { box-sizing: border-box; }
+body { font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; font-size: 11px; line-height: 1.55; color: #1a1a2e; margin: 0; padding: 30px 40px; background: #fff; }
+h1 { font-size: 28px; color: #0f3460; border-bottom: 3px solid #0f3460; padding-bottom: 8px; margin-top: 0; }
+h2 { font-size: 20px; color: #16213e; border-bottom: 2px solid #e94560; padding-bottom: 5px; margin-top: 36px; page-break-after: avoid; }
+h3 { font-size: 15px; color: #0f3460; margin-top: 24px; page-break-after: avoid; }
+h4 { font-size: 13px; color: #533483; margin-top: 18px; page-break-after: avoid; }
+h5 { font-size: 12px; color: #e94560; margin-top: 14px; }
+p, li { font-size: 11px; }
+pre { background: #1a1a2e; color: #e0e0e0; padding: 12px 14px; border-radius: 6px; overflow-x: auto; font-size: 10px; line-height: 1.45; page-break-inside: avoid; white-space: pre-wrap; word-wrap: break-word; }
+pre .kw { color: #c792ea; } pre .str { color: #c3e88d; } pre .cmt { color: #546e7a; } pre .fn { color: #82aaff; } pre .num { color: #f78c6c; }
+code { background: #f0f0f5; padding: 1px 5px; border-radius: 3px; font-size: 10.5px; font-family: 'Fira Code', 'Consolas', monospace; }
+table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 10.5px; page-break-inside: avoid; }
+th { background: #0f3460; color: #fff; padding: 7px 10px; text-align: left; font-weight: 600; }
+td { padding: 6px 10px; border-bottom: 1px solid #ddd; }
+tr:nth-child(even) td { background: #f8f8fc; }
+.cover { text-align: center; padding: 60px 0 40px 0; page-break-after: always; }
+.cover h1 { font-size: 38px; border: none; color: #0f3460; }
+.cover .subtitle { font-size: 16px; color: #533483; margin-top: 6px; }
+.cover .meta { font-size: 12px; color: #666; margin-top: 30px; }
+.badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 9px; font-weight: 700; text-transform: uppercase; }
+.badge-green { background: #d4edda; color: #155724; }
+.badge-yellow { background: #fff3cd; color: #856404; }
+.badge-red { background: #f8d7da; color: #721c24; }
+.badge-blue { background: #d1ecf1; color: #0c5460; }
+.box { background: #f0f4ff; border-left: 4px solid #0f3460; padding: 10px 14px; margin: 12px 0; border-radius: 0 6px 6px 0; }
+.box-warn { background: #fff8e1; border-left-color: #ff9800; }
+.box-success { background: #e8f5e9; border-left-color: #4caf50; }
+.box-danger { background: #fce4ec; border-left-color: #e94560; }
+.time-est { float: right; font-size: 10px; color: #888; font-style: italic; }
+.toc { column-count: 2; column-gap: 30px; font-size: 11px; }
+.toc a { color: #0f3460; text-decoration: none; }
+.toc ul { list-style: none; padding-left: 0; }
+.toc li { margin: 3px 0; }
+.toc li.l2 { padding-left: 16px; }
+.ascii-art { background: #1a1a2e; color: #4fc3f7; padding: 14px; border-radius: 6px; font-family: monospace; font-size: 10px; line-height: 1.35; white-space: pre; overflow-x: auto; }
+.page-break { page-break-before: always; }
+.checklist td:first-child { width: 30px; text-align: center; }
+.success-criteria { background: #e8f5e9; padding: 8px 12px; border-radius: 5px; margin: 8px 0; }
+.pitfall { background: #fff3e0; padding: 8px 12px; border-radius: 5px; margin: 8px 0; }
+</style>
+</head>
+<body>
+
+<!-- ============ COVER PAGE ============ -->
+<div class="cover">
+<h1>🧠 AGENT OS</h1>
+<div class="subtitle">Complete Roadmap to Production</div>
+<p style="font-size:13px; color:#444; margin-top:12px;">From Current Working State → Fully Published, Production-Ready System</p>
+<div class="meta">
+<p><strong>Version:</strong> 1.0.0 &nbsp;|&nbsp; <strong>Date:</strong> April 16, 2026</p>
+<p><strong>Architecture:</strong> TypeScript Kernel + Python Sovereign Memory + Rust Compute + Flutter/Android Face</p>
+<p style="margin-top: 30px; font-size: 11px; color: #888;">Confidential Engineering Document — 8 Parts, 120+ Sections</p>
+</div>
+</div>
+
+<!-- ============ TABLE OF CONTENTS ============ -->
+<h2>Table of Contents</h2>
+<div class="toc">
+<ul>
+<li><strong>PART 1:</strong> Current State & Architecture</li>
+<li class="l2">1.1 System Overview</li>
+<li class="l2">1.2 Architecture Diagram</li>
+<li class="l2">1.3 Component Status Checklist</li>
+<li class="l2">1.4 Technology Stack Summary</li>
+<li><strong>PART 2:</strong> Immediate Next Steps (Phase 1)</li>
+<li class="l2">2.1 Worker Implementation & Testing</li>
+<li class="l2">2.2 Full Swarm Loop Testing</li>
+<li class="l2">2.3 Nerve Center WebSocket Server</li>
+<li><strong>PART 3:</strong> Face Development (Phase 2)</li>
+<li class="l2">3.1 Android Project Setup</li>
+<li class="l2">3.2 FaceService Implementation</li>
+<li class="l2">3.3 Avatar & Voice Loop</li>
+<li class="l2">3.4 WebSocket Client</li>
+<li><strong>PART 4:</strong> Production Hardening (Phase 3)</li>
+<li class="l2">4.1 Continuous Self-Healing</li>
+<li class="l2">4.2 Logging & Observability</li>
+<li class="l2">4.3 Error Handling & Resilience</li>
+<li class="l2">4.4 Security Hardening</li>
+<li><strong>PART 5:</strong> Deployment (Phase 4)</li>
+<li class="l2">5.1 Local Deployment</li>
+<li class="l2">5.2 Cloud Deployment Options</li>
+<li class="l2">5.3 Scaling Strategy</li>
+<li><strong>PART 6:</strong> Documentation & Publishing (Phase 5)</li>
+<li class="l2">6.1 User Documentation</li>
+<li class="l2">6.2 Developer Documentation</li>
+<li class="l2">6.3 Publishing Strategy</li>
+<li><strong>PART 7:</strong> Testing Strategy</li>
+<li class="l2">7.1 Unit Tests</li>
+<li class="l2">7.2 Integration Tests</li>
+<li class="l2">7.3 Performance Tests</li>
+<li><strong>PART 8:</strong> Maintenance & Evolution</li>
+<li class="l2">8.1 Monitoring & Alerts</li>
+<li class="l2">8.2 Backup & Recovery</li>
+<li class="l2">8.3 Update Strategy</li>
+<li class="l2">8.4 Feature Roadmap</li>
+</ul>
+</div>
+
+<!-- ============================================================== -->
+<!-- PART 1: CURRENT STATE & ARCHITECTURE                           -->
+<!-- ============================================================== -->
+<div class="page-break"></div>
+<h1>PART 1: Current State &amp; Architecture</h1>
+
+<h2>1.1 System Overview</h2>
+<p>Agent OS is a production-oriented monorepo combining four layers into a unified autonomous agent platform:</p>
+
+<table>
+<tr><th>Layer</th><th>Technology</th><th>Purpose</th><th>Status</th></tr>
+<tr><td><strong>TypeScript Kernel</strong></td><td>Node.js / Bun, Anthropic SDK</td><td>Interruptible agent loop, intent engine, tool orchestration, worker management</td><td><span class="badge badge-green">Working</span></td></tr>
+<tr><td><strong>Python Backend</strong></td><td>FastAPI, NATS, blake3</td><td>Sovereign memory (Gaussian retrieval + Merkle integrity), swarm orchestration, self-healing, model routing</td><td><span class="badge badge-green">Working</span></td></tr>
+<tr><td><strong>Rust Compute</strong></td><td>Rust cdylib FFI</td><td>High-performance compute primitives (agent-core)</td><td><span class="badge badge-yellow">Scaffold</span></td></tr>
+<tr><td><strong>Flutter/Dart UI</strong></td><td>Flutter 3.22+</td><td>UI shell, sovereign memory client, synaptic architecture</td><td><span class="badge badge-yellow">Scaffold</span></td></tr>
+</table>
+
+<h3>What's Working Now</h3>
+<ul>
+<li><strong>Backend API</strong> — FastAPI server on port 8765 with memory write/query/prove/verify endpoints, health checks, swarm decomposition, provider management, and model routing</li>
+<li><strong>Sovereign Memory</strong> — Gaussian-kernel retrieval with Merkle-tree integrity proofs, blake3 hashing, session isolation, persistent JSON storage</li>
+<li><strong>Swarm Decomposer</strong> — AI-powered goal decomposition using multi-provider fallback chain (NVIDIA → Ollama → Anthropic), NATS JetStream publishing</li>
+<li><strong>TypeScript Kernel</strong> — CLI entrypoint, interruptible loop with checkpoints, 5 registered tools (execute_bash, read_file, write_file, search_memory, spawn_subagent), intent engine with research/build patterns</li>
+<li><strong>Self-Healing Engine</strong> — Health check framework with system resource monitoring, auto-recovery triggers</li>
+<li><strong>Witness Gate</strong> — High-risk tool approval system with memory integrity verification</li>
+<li><strong>NATS Integration</strong> — JetStream streams for TASKS, SIGNALS, ARTIFACTS with work-queue semantics</li>
+<li><strong>Multi-Provider AI</strong> — ProviderManager with Ollama, NVIDIA NIM, and Anthropic providers; ModelRouter with task-based routing and fallback chains</li>
+<li><strong>Signal Bridge</strong> — NATS → WebSocket bridge for face state updates (artifact completion, scent field signals, health scores)</li>
+</ul>
+
+<h2>1.2 Architecture Diagram</h2>
+<div class="ascii-art">
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                           AGENT OS ARCHITECTURE                            │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                             │
+│  ┌──────────────┐    ┌───────────────────┐    ┌──────────────────────────┐  │
+│  │  FACE LAYER  │    │  NERVE CENTER     │    │   AI PROVIDERS           │  │
+│  │  (Android)   │◄──►│  (WebSocket Hub)  │    │                          │  │
+│  │              │ WS │                   │    │  ┌─────────┐             │  │
+│  │ • Avatar     │    │ • Signal Bridge   │    │  │ NVIDIA  │ NIM API    │  │
+│  │ • Voice Loop │    │ • State Sync      │    │  │  NIM    │◄──────┐    │  │
+│  │ • Screen I/O │    │ • Face Protocol   │    │  └─────────┘       │    │  │
+│  │ • Overlay    │    └────────┬──────────┘    │  ┌─────────┐       │    │  │
+│  └──────────────┘             │ NATS          │  │ Ollama  │ Cloud │    │  │
+│                               │               │  │  Cloud  │◄──┐  │    │  │
+│  ┌────────────────────────────┼───────────┐   │  └─────────┘   │  │    │  │
+│  │         TYPESCRIPT KERNEL  │           │   │  ┌─────────┐   │  │    │  │
+│  │                            ▼           │   │  │Anthropic│   │  │    │  │
+│  │  ┌──────────────┐  ┌─────────────┐    │   │  │  Claude │◄┐ │  │    │  │
+│  │  │ Interruptible│  │   Intent    │    │   │  └─────────┘ │ │  │    │  │
+│  │  │    Loop      │  │   Engine    │    │   └──────────────┼─┼──┘    │  │
+│  │  │              │  │             │    │                   │ │       │  │
+│  │  │ • Checkpoints│  │ • Research  │    │   ┌──────────────┼─┼──┐    │  │
+│  │  │ • Interrupts │  │ • Build     │    │   │  MODEL ROUTER│ │  │    │  │
+│  │  │ • MAX 50 iter│  │ • Browse    │    │   │  • Fallback  ◄─┘  │    │  │
+│  │  └──────┬───────┘  │ • Race/Pipe │    │   │  • Budget    │    │    │  │
+│  │         │          └─────────────┘    │   │  • Task-type │    │    │  │
+│  │         ▼                             │   └──────────────────┘     │  │
+│  │  ┌──────────────┐  ┌─────────────┐   │                            │  │
+│  │  │ Tool Registry│  │  Worker Pool│   │                            │  │
+│  │  │              │  │  (Threads)  │   │                            │  │
+│  │  │ • bash       │  │             │   │                            │  │
+│  │  │ • read_file  │  │ • w-0       │   │                            │  │
+│  │  │ • write_file │  │ • w-1       │   │                            │  │
+│  │  │ • memory     │  │ • w-2       │   │                            │  │
+│  │  │ • subagent   │  │ • Self-Heal │   │                            │  │
+│  │  │ • intent     │  │ • Heartbeat │   │                            │  │
+│  │  └──────────────┘  └──────┬──────┘   │                            │  │
+│  └───────────────────────────┼──────────┘                            │  │
+│                              │                                        │  │
+│              ┌───────────────┼──────────────────────┐                 │  │
+│              │     NATS JetStream Message Bus        │                 │  │
+│              │                                       │                 │  │
+│              │  Streams: TASKS.* | SIGNALS.* |       │                 │  │
+│              │           artifact.*.complete          │                 │  │
+│              │  Retention: WORK_QUEUE / LIMITS        │                 │  │
+│              └───────────────┬──────────────────────┘                 │  │
+│                              │                                        │  │
+│  ┌───────────────────────────┼───────────────────────────────────┐    │  │
+│  │              PYTHON BACKEND (FastAPI :8765)                    │    │  │
+│  │                                                                │    │  │
+│  │  ┌──────────────────┐  ┌──────────────┐  ┌────────────────┐  │    │  │
+│  │  │ Sovereign Memory │  │    Swarm     │  │  Self-Healing  │  │    │  │
+│  │  │                  │  │ Orchestrator │  │    Engine       │  │    │  │
+│  │  │ • Gaussian kernel│  │              │  │                 │  │    │  │
+│  │  │ • Merkle proofs  │  │ • Decompose  │  │ • Health checks│  │    │  │
+│  │  │ • blake3 hashing │  │ • Publish    │  │ • Auto-recover │  │    │  │
+│  │  │ • Session mgmt   │  │ • Fallback   │  │ • CPU/MEM/DISK │  │    │  │
+│  │  │ • JSON persist   │  │ • Consensus  │  │ • Snapshots    │  │    │  │
+│  │  └──────────────────┘  └──────────────┘  └────────────────┘  │    │  │
+│  │                                                                │    │  │
+│  │  ┌──────────────────┐  ┌──────────────────────────────────┐   │    │  │
+│  │  │ Provider Manager │  │        Witness Gate               │   │    │  │
+│  │  │ • Ollama         │  │ • High-risk tool approval         │   │    │  │
+│  │  │ • NVIDIA NIM     │  │ • Memory integrity verification   │   │    │  │
+│  │  │ • Anthropic      │  │ • SHA-256 witness hash            │   │    │  │
+│  │  └──────────────────┘  └──────────────────────────────────┘   │    │  │
+│  └────────────────────────────────────────────────────────────────┘    │  │
+│                                                                        │  │
+│  ┌─────────────────┐  ┌────────────────────────────────────────────┐  │  │
+│  │ Rust agent-core │  │            Persistent Storage              │  │  │
+│  │ (FFI cdylib)    │  │  .sovereign_memory_prod/leaves/*.json      │  │  │
+│  │ • Future compute│  │  .sovereign_memory_prod/roots/*.json       │  │  │
+│  └─────────────────┘  └────────────────────────────────────────────┘  │  │
+└─────────────────────────────────────────────────────────────────────────┘
+</div>
+
+<h2>1.3 Component Status Checklist</h2>
+<table class="checklist">
+<tr><th>✓</th><th>Component</th><th>File(s)</th><th>Status</th><th>Notes</th></tr>
+<tr><td>✅</td><td>CLI Entrypoint</td><td><code>src/index.ts</code></td><td><span class="badge badge-green">Complete</span></td><td>Agent + swarm modes, bootstrap, worker management</td></tr>
+<tr><td>✅</td><td>Interruptible Loop</td><td><code>src/interruptible-loop.ts</code></td><td><span class="badge badge-green">Complete</span></td><td>Checkpoints, interrupts, 50-iter cap, Anthropic integration</td></tr>
+<tr><td>✅</td><td>Intent Engine</td><td><code>src/intent-engine.ts</code></td><td><span class="badge badge-green">Complete</span></td><td>Research/build intents, browser pool, fusion strategies</td></tr>
+<tr><td>✅</td><td>Tool Registry</td><td><code>src/tools.ts</code></td><td><span class="badge badge-green">Complete</span></td><td>5 tools registered, witness-gated bash</td></tr>
+<tr><td>✅</td><td>Prompt Builder</td><td><code>src/prompt.ts</code></td><td><span class="badge badge-green">Complete</span></td><td>Depth-aware, sigma-enriched memories</td></tr>
+<tr><td>⚠️</td><td>Worker</td><td><code>src/worker.ts</code></td><td><span class="badge badge-yellow">Skeleton</span></td><td>Heartbeat only — needs NATS task consumption + tool execution</td></tr>
+<tr><td>✅</td><td>Sovereign Memory</td><td><code>backend/sovereign_memory_prod.py</code></td><td><span class="badge badge-green">Complete</span></td><td>Full Gaussian + Merkle implementation</td></tr>
+<tr><td>✅</td><td>FastAPI Server</td><td><code>backend/pythonserver.py</code></td><td><span class="badge badge-green">Complete</span></td><td>All endpoints, CORS, startup/shutdown hooks</td></tr>
+<tr><td>✅</td><td>Swarm Orchestrator</td><td><code>backend/swarm.py</code></td><td><span class="badge badge-green">Complete</span></td><td>Decompose, publish, NATS streams, multi-provider</td></tr>
+<tr><td>✅</td><td>Self-Healing</td><td><code>backend/self_healing.py</code></td><td><span class="badge badge-green">Complete</span></td><td>Health checks, auto-recover (basic)</td></tr>
+<tr><td>✅</td><td>Provider Manager</td><td><code>backend/providers.py</code></td><td><span class="badge badge-green">Complete</span></td><td>Ollama, NVIDIA NIM, Anthropic with discovery</td></tr>
+<tr><td>✅</td><td>Model Router</td><td><code>backend/model_router.py</code></td><td><span class="badge badge-green">Complete</span></td><td>Task-based routing with budget constraints</td></tr>
+<tr><td>✅</td><td>AI Client</td><td><code>backend/ai_client.py</code></td><td><span class="badge badge-green">Complete</span></td><td>Unified OpenAI-compatible caller with retries</td></tr>
+<tr><td>✅</td><td>Sovereign Bridge</td><td><code>src/integrations/sovereign-bridge.ts</code></td><td><span class="badge badge-green">Complete</span></td><td>TS ↔ Python memory API bridge</td></tr>
+<tr><td>✅</td><td>Witness Gate</td><td><code>src/integrations/witness-gate.ts</code></td><td><span class="badge badge-green">Complete</span></td><td>High-risk tool approval</td></tr>
+<tr><td>✅</td><td>Swarm Signals</td><td><code>src/integrations/swarm-signals.ts</code></td><td><span class="badge badge-green">Complete</span></td><td>NATS → WebSocket bridge</td></tr>
+<tr><td>✅</td><td>Sigma Patch</td><td><code>src/integrations/prompt-sigma-patch.ts</code></td><td><span class="badge badge-green">Complete</span></td><td>Uncertainty-aware memory formatting</td></tr>
+<tr><td>⚠️</td><td>Rust Core</td><td><code>rust/agent-core/</code></td><td><span class="badge badge-yellow">Scaffold</span></td><td>cdylib stub only</td></tr>
+<tr><td>⚠️</td><td>Flutter UI</td><td><code>lib/</code></td><td><span class="badge badge-yellow">Scaffold</span></td><td>Shell + Dart memory clients</td></tr>
+<tr><td>❌</td><td>Nerve Center WS</td><td>—</td><td><span class="badge badge-red">Not Started</span></td><td>WebSocket server for Face connection</td></tr>
+<tr><td>❌</td><td>Android Face</td><td>—</td><td><span class="badge badge-red">Not Started</span></td><td>Accessibility service + overlay</td></tr>
+</table>
+
+<h2>1.4 Technology Stack Summary</h2>
+<table>
+<tr><th>Category</th><th>Technology</th><th>Version</th><th>Purpose</th></tr>
+<tr><td>Runtime</td><td>Node.js / Bun</td><td>18+ / 1.0+</td><td>TypeScript kernel execution</td></tr>
+<tr><td>Runtime</td><td>Python</td><td>3.10+</td><td>Backend API & memory</td></tr>
+<tr><td>Runtime</td><td>Rust</td><td>Stable</td><td>Compute primitives (FFI)</td></tr>
+<tr><td>Framework</td><td>FastAPI</td><td>0.115.12</td><td>HTTP API server</td></tr>
+<tr><td>AI SDK</td><td>@anthropic-ai/sdk</td><td>0.40.1</td><td>Claude API integration</td></tr>
+<tr><td>Messaging</td><td>NATS + JetStream</td><td>Latest</td><td>Task queue, signals, artifacts</td></tr>
+<tr><td>Hashing</td><td>blake3</td><td>1.0.5</td><td>Content-addressable storage</td></tr>
+<tr><td>Browser</td><td>Playwright</td><td>1.52.0</td><td>Browser automation in tools</td></tr>
+<tr><td>WebSocket</td><td>ws</td><td>8.18.1</td><td>Face connection</td></tr>
+<tr><td>HTTP Client</td><td>httpx</td><td>0.28.1</td><td>Async provider API calls</td></tr>
+<tr><td>Monitoring</td><td>psutil</td><td>7.0.0</td><td>System resource metrics</td></tr>
+<tr><td>Mobile</td><td>Flutter</td><td>3.22+</td><td>UI shell (future Android face)</td></tr>
+</table>
+
+<!-- ============================================================== -->
+<!-- PART 2: IMMEDIATE NEXT STEPS (PHASE 1)                          -->
+<!-- ============================================================== -->
+<div class="page-break"></div>
+<h1>PART 2: Immediate Next Steps — Phase 1: Core Functionality</h1>
+
+<h2>2.1 Worker Implementation &amp; Testing</h2>
+<p class="time-est">⏱ Estimated: 2–3 days</p>
+
+<h3>Objective</h3>
+<p>Transform the skeleton worker (<code>src/worker.ts</code>) into a fully functional NATS task consumer that can execute tools, call AI providers, and store artifacts.</p>
+
+<h3>Current State</h3>
+<p>The worker currently only sends heartbeats and responds to shutdown messages. It does not consume NATS tasks, execute tools, or produce artifacts.</p>
+
+<h3>Step 1: Complete Worker Implementation</h3>
+<p>Replace <code>src/worker.ts</code> with the full implementation:</p>
+
+<pre>
+// src/worker.ts — Full NATS Task Consumer Worker
+import { parentPort, workerData } from "node:worker_threads";
+import { connect, StringCodec, JetStreamClient, ConsumerConfig, AckPolicy } from "nats";
+
+const sc = StringCodec();
+const workerId: string = workerData?.workerId ?? "worker-unknown";
+const NATS_URL = process.env.NATS_URL || "nats://localhost:4222";
+const MEMORY_API = process.env.SOVEREIGN_MEMORY_URL || "http://localhost:8765";
+
+// ── Types ──────────────────────────────────────────────────────────
+interface TaskPayload {
+  id: string;
+  type: string;
+  description: string;
+  model: string;
+  budget: number;
+  payload: Record&lt;string, unknown&gt;;
+  routed_provider_id?: string;
+  routed_model_id?: string;
+  routed_base_url?: string;
+  routed_api_key?: string;
+  routed_chat_model_class?: string;
+}
+
+interface TaskResult {
+  taskId: string;
+  workerId: string;
+  status: "completed" | "failed";
+  output: string;
+  durationMs: number;
+  model: string;
+  timestamp: string;
+}
+
+// ── AI Execution ───────────────────────────────────────────────────
+async function callAI(task: TaskPayload): Promise&lt;string&gt; {
+  const baseUrl = task.routed_base_url || "https://integrate.api.nvidia.com/v1";
+  const apiKey = task.routed_api_key || "";
+  const model = task.routed_model_id || task.model;
+
+  let apiBase = baseUrl.replace(/\/+$/, "");
+  if (!apiBase.endsWith("/v1")) apiBase = `${apiBase}/v1`;
+
+  const resp = await fetch(`${apiBase}/chat/completions`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      model,
+      max_tokens: Math.min(task.budget, 12000),
+      temperature: 0.3,
+      messages: [
+        { role: "system", content: `You are a ${task.type} specialist. Be thorough and precise.` },
+        { role: "user", content: task.description },
+      ],
+    }),
+  });
+
+  if (!resp.ok) throw new Error(`AI API error: ${resp.status} ${await resp.text()}`);
+  const data = await resp.json() as any;
+  return data?.choices?.[0]?.message?.content || "";
+}
+
+// ── Memory Storage ─────────────────────────────────────────────────
+async function storeArtifact(taskId: string, content: string): Promise&lt;string&gt; {
+  const resp = await fetch(`${MEMORY_API}/memory/write`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      content: `[Task ${taskId}] ${content.slice(0, 5000)}`,
+      sigma: 0.4,
+      modality: "artifact",
+      source: `worker:${workerId}`,
+    }),
+  });
+  if (!resp.ok) throw new Error(`Memory write failed: ${resp.status}`);
+  const result = await resp.json() as any;
+  return result.address;
+}
+
+// ── Task Processing ────────────────────────────────────────────────
+async function processTask(task: TaskPayload): Promise&lt;TaskResult&gt; {
+  const start = Date.now();
+  parentPort?.postMessage({ type: "task_started", workerId, taskId: task.id });
+
+  try {
+    const output = await callAI(task);
+    const address = await storeArtifact(task.id, output);
+
+    const result: TaskResult = {
+      taskId: task.id,
+      workerId,
+      status: "completed",
+      output: output.slice(0, 2000),
+      durationMs: Date.now() - start,
+      model: task.routed_model_id || task.model,
+      timestamp: new Date().toISOString(),
+    };
+
+    parentPort?.postMessage({ type: "task_completed", ...result, artifactAddress: address });
+    return result;
+
+  } catch (err: any) {
+    const result: TaskResult = {
+      taskId: task.id,
+      workerId,
+      status: "failed",
+      output: `Error: ${err.message}`,
+      durationMs: Date.now() - start,
+      model: task.routed_model_id || task.model,
+      timestamp: new Date().toISOString(),
+    };
+    parentPort?.postMessage({ type: "task_failed", ...result });
+    return result;
+  }
+}
+
+// ── NATS Consumer Loop ─────────────────────────────────────────────
+async function startConsumer(): Promise&lt;void&gt; {
+  const nc = await connect({ servers: NATS_URL, timeout: 5000 });
+  const js = nc.jetstream();
+
+  // Subscribe to all task types using a durable pull consumer
+  const consumer = await js.consumers.get("TASKS", `worker-${workerId}`).catch(async () =&gt; {
+    // Create consumer if it doesn't exist
+    const jsm = await nc.jetstreamManager();
+    await jsm.consumers.add("TASKS", {
+      durable_name: `worker-${workerId}`,
+      filter_subject: "TASKS.*",
+      ack_policy: AckPolicy.Explicit,
+      max_deliver: 3,
+    });
+    return js.consumers.get("TASKS", `worker-${workerId}`);
+  });
+
+  parentPort?.postMessage({ type: "worker_ready", workerId, nats: "connected" });
+
+  // Pull messages in a loop
+  while (true) {
+    try {
+      const messages = await consumer.fetch({ max_messages: 1, expires: 10_000 });
+      for await (const msg of messages) {
+        const task: TaskPayload = JSON.parse(sc.decode(msg.data));
+        parentPort?.postMessage({ type: "task_received", workerId, taskId: task.id });
+
+        const result = await processTask(task);
+
+        // Publish artifact completion signal
+        if (result.status === "completed") {
+          await js.publish(
+            `artifact.${task.id}.complete`,
+            sc.encode(JSON.stringify(result))
+          );
+        }
+
+        msg.ack();
+      }
+    } catch (err: any) {
+      if (err.message?.includes("timeout")) continue; // Normal: no messages available
+      parentPort?.postMessage({ type: "worker_error", workerId, error: err.message });
+      await new Promise((r) =&gt; setTimeout(r, 2000));
+    }
+  }
+}
+
+// ── Heartbeat ──────────────────────────────────────────────────────
+const heartbeat = setInterval(() =&gt; {
+  parentPort?.postMessage({ type: "worker_heartbeat", workerId, ts: Date.now() });
+}, 15_000);
+
+// ── Shutdown Handler ───────────────────────────────────────────────
+parentPort?.on("message", (msg: any) =&gt; {
+  if (msg?.type === "shutdown") {
+    clearInterval(heartbeat);
+    process.exit(0);
+  }
+});
+
+// ── Boot ───────────────────────────────────────────────────────────
+parentPort?.postMessage({ type: "worker_started", workerId });
+startConsumer().catch((err) =&gt; {
+  parentPort?.postMessage({ type: "worker_fatal", workerId, error: err.message });
+  // Fallback: keep alive for heartbeat-only mode
+  parentPort?.postMessage({ type: "worker_degraded", workerId, reason: "NATS unavailable" });
+});
+</pre>
+
+<h3>Step 2: Testing the Worker</h3>
+<pre>
+// test/worker-test.ts — Worker Integration Test
+import { Worker } from "node:worker_threads";
+import { connect, StringCodec } from "nats";
+
+const sc = StringCodec();
+
+async function testWorker() {
+  console.log("=== Worker Integration Test ===\n");
+
+  // 1. Start worker in a thread
+  const worker = new Worker(new URL("../src/worker.js", import.meta.url), {
+    workerData: { workerId: "test-w-0" },
+  });
+
+  const messages: any[] = [];
+  worker.on("message", (msg) =&gt; {
+    messages.push(msg);
+    console.log(`  [Worker] ${msg.type}`, msg.taskId || "");
+  });
+
+  // 2. Wait for worker_ready
+  await new Promise&lt;void&gt;((resolve) =&gt; {
+    const check = setInterval(() =&gt; {
+      if (messages.some((m) =&gt; m.type === "worker_ready")) {
+        clearInterval(check);
+        resolve();
+      }
+    }, 200);
+    setTimeout(() =&gt; { clearInterval(check); resolve(); }, 10000);
+  });
+
+  // 3. Publish a test task to NATS
+  const nc = await connect({ servers: "nats://localhost:4222" });
+  const js = nc.jetstream();
+
+  const testTask = {
+    id: "test-task-001",
+    type: "research",
+    description: "Summarize the benefits of TypeScript over JavaScript in 3 bullet points.",
+    model: "meta/llama-3.3-70b-instruct",
+    budget: 2000,
+    payload: {},
+  };
+
+  await js.publish("TASKS.research", sc.encode(JSON.stringify(testTask)));
+  console.log("\n  Published test task to NATS");
+
+  // 4. Wait for completion
+  await new Promise&lt;void&gt;((resolve) =&gt; {
+    const check = setInterval(() =&gt; {
+      if (messages.some((m) =&gt; m.type === "task_completed" || m.type === "task_failed")) {
+        clearInterval(check);
+        resolve();
+      }
+    }, 500);
+    setTimeout(() =&gt; { clearInterval(check); resolve(); }, 30000);
+  });
+
+  // 5. Verify
+  const completed = messages.find((m) =&gt; m.type === "task_completed");
+  console.log("\n  Result:", completed ? "✅ PASS" : "❌ FAIL");
+  if (completed) console.log(`  Output preview: ${completed.output?.slice(0, 200)}`);
+
+  await worker.terminate();
+  await nc.close();
+}
+
+testWorker().catch(console.error);
+</pre>
+
+<div class="success-criteria">
+<h5>✅ Success Criteria</h5>
+<ul>
+<li>Worker connects to NATS and creates durable consumer</li>
+<li>Worker processes tasks published to TASKS.* subjects</li>
+<li>AI responses are stored as artifacts in sovereign memory</li>
+<li>Artifact completion signals published to <code>artifact.*.complete</code></li>
+<li>Worker survives NATS disconnection and reconnects</li>
+</ul>
+</div>
+
+<div class="pitfall">
+<h5>⚠️ Common Pitfalls</h5>
+<ul>
+<li><strong>NATS stream missing:</strong> Ensure backend has been started first (creates streams on startup)</li>
+<li><strong>Consumer name collision:</strong> Use unique worker IDs for durable consumer names</li>
+<li><strong>API key missing:</strong> Check that at least one provider API key is configured in <code>.env</code></li>
+<li><strong>Timeout on fetch:</strong> The 10s expires in <code>consumer.fetch()</code> is normal — it's a long-poll</li>
+</ul>
+</div>
+
+<h2>2.2 Full Swarm Loop Testing</h2>
+<p class="time-est">⏱ Estimated: 1–2 days</p>
+
+<h3>Objective</h3>
+<p>Validate the complete lifecycle: <strong>Goal → Decompose → Publish → Workers Execute → Artifacts Stored → Synthesis</strong>.</p>
+
+<h3>End-to-End Test Script</h3>
+<pre>
+# test/e2e_swarm_loop.py — Full Swarm Loop Integration Test
+import asyncio
+import json
+import httpx
+import nats
+from nats.js.api import ConsumerConfig, AckPolicy
+
+BACKEND = "http://localhost:8765"
+NATS_URL = "nats://localhost:4222"
+
+
+async def test_full_swarm_loop():
+    print("=== Full Swarm Loop E2E Test ===\n")
+
+    # Step 1: Health check
+    async with httpx.AsyncClient() as client:
+        health = await client.get(f"{BACKEND}/health")
+        assert health.status_code == 200, f"Backend unhealthy: {health.status_code}"
+        print("  ✅ Backend healthy")
+
+    # Step 2: Decompose a goal
+    async with httpx.AsyncClient(timeout=60.0) as client:
+        resp = await client.post(
+            f"{BACKEND}/swarm/decompose",
+            params={"query": "Research the top 3 Python web frameworks and compare their performance"}
+        )
+        assert resp.status_code == 200, f"Decompose failed: {resp.status_code} {resp.text}"
+        result = resp.json()
+        job_id = result["job_id"]
+        tasks = result["plan"]
+        print(f"  ✅ Decomposed into {len(tasks)} tasks (job: {job_id})")
+        for t in tasks:
+            print(f"     - {t['id']}: [{t['type']}] {t['description'][:60]}...")
+
+    # Step 3: Verify tasks published to NATS
+    nc = await nats.connect(NATS_URL)
+    js = nc.jetstream()
+
+    # Check stream info
+    stream_info = await js.stream_info("TASKS")
+    msg_count = stream_info.state.messages
+    print(f"  ✅ NATS TASKS stream has {msg_count} messages")
+
+    # Step 4: Check job status
+    async with httpx.AsyncClient() as client:
+        status = await client.get(f"{BACKEND}/swarm/job/{job_id}")
+        assert status.status_code == 200
+        job = status.json()
+        print(f"  ✅ Job status: {job['status']}")
+
+    # Step 5: Verify artifacts in memory (after workers process)
+    await asyncio.sleep(5)  # Give workers time
+    async with httpx.AsyncClient() as client:
+        mem_status = await client.get(f"{BACKEND}/memory/status")
+        print(f"  ✅ Memory status: {mem_status.json()}")
+
+    # Step 6: Query memory for task results
+    async with httpx.AsyncClient() as client:
+        query_resp = await client.post(
+            f"{BACKEND}/memory/query",
+            json={"query_text": "Python web frameworks comparison", "top_k": 5}
+        )
+        results = query_resp.json()
+        print(f"  ✅ Memory query returned {len(results)} results")
+
+    await nc.close()
+    print("\n=== Swarm Loop Test Complete ===")
+
+
+asyncio.run(test_full_swarm_loop())
+</pre>
+
+<h3>Test Cases Matrix</h3>
+<table>
+<tr><th>Test Case</th><th>Input Goal</th><th>Expected Tasks</th><th>Expected Output</th></tr>
+<tr><td>Simple research</td><td>"What is NATS messaging?"</td><td>1–2 research tasks</td><td>Summary stored as artifact</td></tr>
+<tr><td>Multi-step analysis</td><td>"Compare Redis vs Memcached for caching"</td><td>2–4 tasks (research × 2, analyze, synthesize)</td><td>Comparison table artifact</td></tr>
+<tr><td>Code generation</td><td>"Write a Python HTTP server with logging"</td><td>1–3 tasks (code, write)</td><td>Code artifact stored</td></tr>
+<tr><td>Complex goal</td><td>"Design a microservices architecture for an e-commerce platform"</td><td>4–5 tasks (research, analyze, code, write, synthesize)</td><td>Architecture document</td></tr>
+<tr><td>Edge: empty goal</td><td>""</td><td>Error returned</td><td>Graceful failure message</td></tr>
+</table>
+
+<h3>Debugging Guide</h3>
+<div class="box">
+<strong>Problem:</strong> Decompose returns empty task list<br>
+<strong>Check:</strong> <code>curl http://localhost:8765/providers</code> — ensure at least one provider has an API key configured.<br>
+<strong>Fix:</strong> Set <code>NVIDIA_API_KEY</code> or <code>ANTHROPIC_API_KEY</code> in <code>.env</code>.
+</div>
+<div class="box">
+<strong>Problem:</strong> Tasks published but workers don't process<br>
+<strong>Check:</strong> Worker logs for <code>worker_ready</code> messages. Check NATS monitoring at <code>http://localhost:8222/jsz</code>.<br>
+<strong>Fix:</strong> Ensure workers are started in swarm mode: <code>node dist/index.js swarm</code>.
+</div>
+<div class="box">
+<strong>Problem:</strong> AI calls timeout<br>
+<strong>Check:</strong> Provider API reachability: <code>curl -H "Authorization: Bearer $NVIDIA_API_KEY" https://integrate.api.nvidia.com/v1/models</code><br>
+<strong>Fix:</strong> Increase timeout in <code>ai_client.py</code> or switch to a faster provider in the fallback chain.
+</div>
+
+<h2>2.3 Nerve Center WebSocket Server</h2>
+<p class="time-est">⏱ Estimated: 1–2 days</p>
+
+<h3>Objective</h3>
+<p>Create a WebSocket hub that bridges the TypeScript kernel, NATS message bus, and the mobile Face client.</p>
+
+<h3>Implementation</h3>
+<pre>
+// src/nerve-center.ts — WebSocket Server for Face Connection
+import { WebSocketServer, WebSocket } from "ws";
+import { connect, StringCodec, NatsConnection } from "nats";
+
+const sc = StringCodec();
+
+interface FaceState {
+  expression: "idle" | "thinking" | "working" | "excited" | "concern" | "error";
+  label: string;
+  health: number;
+  activeTask?: string;
+  progress?: number;
+}
+
+interface NerveCenterConfig {
+  wsPort: number;
+  natsUrl: string;
+  authToken?: string;
+}
+
+export class NerveCenter {
+  private wss: WebSocketServer | null = null;
+  private nc: NatsConnection | null = null;
+  private faces = new Map&lt;string, WebSocket&gt;();
+  private currentState: FaceState = { expression: "idle", label: "System ready", health: 100 };
+  private config: NerveCenterConfig;
+
+  constructor(config: NerveCenterConfig) {
+    this.config = config;
+  }
+
+  async start(): Promise&lt;void&gt; {
+    // 1. Start WebSocket server
+    this.wss = new WebSocketServer({ port: this.config.wsPort });
+    console.log(`[NerveCenter] WebSocket server on ws://0.0.0.0:${this.config.wsPort}`);
+
+    this.wss.on("connection", (ws, req) =&gt; {
+      const faceId = `face_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+      console.log(`[NerveCenter] Face connected: ${faceId}`);
+
+      // Authentication
+      if (this.config.authToken) {
+        const url = new URL(req.url || "/", `ws://localhost`);
+        const token = url.searchParams.get("token");
+        if (token !== this.config.authToken) {
+          ws.close(4001, "Unauthorized");
+          return;
+        }
+      }
+
+      this.faces.set(faceId, ws);
+      // Send current state on connect
+      ws.send(JSON.stringify({ type: "state_sync", state: this.currentState, faceId }));
+
+      ws.on("message", (data) =&gt; this.handleFaceMessage(faceId, data.toString()));
+
+      ws.on("close", () =&gt; {
+        this.faces.delete(faceId);
+        console.log(`[NerveCenter] Face disconnected: ${faceId}`);
+      });
+
+      ws.on("error", (err) =&gt; console.error(`[NerveCenter] Face error: ${err.message}`));
+    });
+
+    // 2. Connect to NATS for signal bridge
+    try {
+      this.nc = await connect({ servers: this.config.natsUrl, timeout: 3000 });
+      await this.setupNatsBridge();
+      console.log("[NerveCenter] NATS bridge active");
+    } catch (err: any) {
+      console.warn(`[NerveCenter] NATS unavailable: ${err.message}`);
+    }
+  }
+
+  private async setupNatsBridge(): Promise&lt;void&gt; {
+    if (!this.nc) return;
+
+    // Bridge artifact completions
+    const artSub = this.nc.subscribe("artifact.*.complete");
+    (async () =&gt; {
+      for await (const msg of artSub) {
+        const artifact = JSON.parse(sc.decode(msg.data));
+        this.updateState({
+          expression: "working",
+          label: `Task complete: ${artifact.taskId}`,
+        });
+        this.broadcastToFaces({ type: "artifact_complete", data: artifact });
+      }
+    })();
+
+    // Bridge scent field signals
+    const sigSub = this.nc.subscribe("SIGNALS.*");
+    (async () =&gt; {
+      for await (const msg of sigSub) {
+        const signal = JSON.parse(sc.decode(msg.data));
+        this.broadcastToFaces({ type: "signal", data: signal });
+      }
+    })();
+
+    // Bridge health score
+    const healthSub = this.nc.subscribe("health.score");
+    (async () =&gt; {
+      for await (const msg of healthSub) {
+        const data = JSON.parse(sc.decode(msg.data));
+        const score = Number(data.score ?? 100);
+        this.updateState({
+          health: score,
+          expression: score &gt;= 70 ? "idle" : score &gt;= 40 ? "concern" : "error",
+          label: `Health: ${score}%`,
+        });
+      }
+    })();
+  }
+
+  private handleFaceMessage(faceId: string, raw: string): void {
+    try {
+      const msg = JSON.parse(raw);
+      switch (msg.type) {
+        case "voice_input":
+          // Forward voice transcription to kernel
+          this.nc?.publish("face.voice", sc.encode(JSON.stringify({
+            faceId, text: msg.text, timestamp: Date.now(),
+          })));
+          break;
+        case "screen_context":
+          // Forward screen data to swarm for context
+          this.nc?.publish("face.screen", sc.encode(JSON.stringify({
+            faceId, ...msg.data, timestamp: Date.now(),
+          })));
+          break;
+        case "tap_request":
+          // Kernel requests a tap action on the device
+          this.nc?.publish("face.action", sc.encode(JSON.stringify({
+            faceId, action: "tap", ...msg.data,
+          })));
+          break;
+        case "ping":
+          this.faces.get(faceId)?.send(JSON.stringify({ type: "pong", ts: Date.now() }));
+          break;
+      }
+    } catch (err: any) {
+      console.error(`[NerveCenter] Bad message from ${faceId}: ${err.message}`);
+    }
+  }
+
+  updateState(partial: Partial&lt;FaceState&gt;): void {
+    this.currentState = { ...this.currentState, ...partial };
+    this.broadcastToFaces({ type: "face_state", ...this.currentState });
+  }
+
+  broadcastToFaces(msg: object): void {
+    const payload = JSON.stringify(msg);
+    for (const [, ws] of this.faces) {
+      if (ws.readyState === WebSocket.OPEN) ws.send(payload);
+    }
+  }
+
+  async stop(): Promise&lt;void&gt; {
+    for (const [, ws] of this.faces) ws.close(1001, "Server shutting down");
+    this.wss?.close();
+    await this.nc?.close();
+  }
+}
+
+// ── Standalone Entrypoint ──────────────────────────────────────────
+if (process.argv[1]?.endsWith("nerve-center.ts") || process.argv[1]?.endsWith("nerve-center.js")) {
+  const center = new NerveCenter({
+    wsPort: Number(process.env.WS_PORT || "9090"),
+    natsUrl: process.env.NATS_URL || "nats://localhost:4222",
+    authToken: process.env.NERVE_AUTH_TOKEN,
+  });
+  center.start().catch(console.error);
+  process.on("SIGINT", () =&gt; center.stop().then(() =&gt; process.exit(0)));
+}
+</pre>
+
+<h3>Face Connection Protocol</h3>
+<table>
+<tr><th>Direction</th><th>Message Type</th><th>Payload</th><th>Purpose</th></tr>
+<tr><td>Server → Face</td><td><code>state_sync</code></td><td><code>{ state, faceId }</code></td><td>Initial state on connect</td></tr>
+<tr><td>Server → Face</td><td><code>face_state</code></td><td><code>{ expression, label, health }</code></td><td>Real-time state updates</td></tr>
+<tr><td>Server → Face</td><td><code>artifact_complete</code></td><td><code>{ taskId, output, ... }</code></td><td>Task completion notification</td></tr>
+<tr><td>Server → Face</td><td><code>signal</code></td><td><code>{ type, tag, data }</code></td><td>Scent field signals</td></tr>
+<tr><td>Face → Server</td><td><code>voice_input</code></td><td><code>{ text }</code></td><td>Transcribed voice command</td></tr>
+<tr><td>Face → Server</td><td><code>screen_context</code></td><td><code>{ data }</code></td><td>Screen reading results</td></tr>
+<tr><td>Face → Server</td><td><code>tap_request</code></td><td><code>{ x, y, target }</code></td><td>UI automation request</td></tr>
+<tr><td>Face → Server</td><td><code>ping</code></td><td><code>{}</code></td><td>Keep-alive</td></tr>
+</table>
+
+<!-- ============================================================== -->
+<!-- PART 3: FACE DEVELOPMENT (PHASE 2)                              -->
+<!-- ============================================================== -->
+<div class="page-break"></div>
+<h1>PART 3: Face Development — Phase 2: Mobile Interface</h1>
+
+<h2>3.1 Android Project Setup</h2>
+<p class="time-est">⏱ Estimated: 1 day</p>
+
+<h3>Project Structure</h3>
+<pre>
+agent-os-face/
+├── app/
+│   ├── src/main/
+│   │   ├── java/com/agentos/face/
+│   │   │   ├── FaceApplication.kt
+│   │   │   ├── FaceService.kt           # AccessibilityService
+│   │   │   ├── OverlayManager.kt        # Floating overlay
+│   │   │   ├── ScreenReader.kt          # Screen content extraction
+│   │   │   ├── Automator.kt             # Tap/type/swipe automation
+│   │   │   ├── VoiceLoop.kt             # STT + TTS pipeline
+│   │   │   ├── AvatarRenderer.kt        # Duix avatar integration
+│   │   │   └── NerveCenterClient.kt     # WebSocket client
+│   │   ├── res/
+│   │   │   ├── layout/overlay_face.xml
+│   │   │   ├── xml/accessibility_config.xml
+│   │   │   └── values/strings.xml
+│   │   └── AndroidManifest.xml
+│   └── build.gradle.kts
+├── gradle/
+├── build.gradle.kts                     # Root build file
+└── settings.gradle.kts
+</pre>
+
+<h3>Dependencies (app/build.gradle.kts)</h3>
+<pre>
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.android")
+    id("org.jetbrains.kotlin.plugin.serialization")
+}
+
+android {
+    namespace = "com.agentos.face"
+    compileSdk = 35
+    defaultConfig {
+        applicationId = "com.agentos.face"
+        minSdk = 28
+        targetSdk = 35
+        versionCode = 1
+        versionName = "1.0.0"
+    }
+    buildFeatures { viewBinding = true; compose = true }
+    composeOptions { kotlinCompilerExtensionVersion = "1.5.14" }
+}
+
+dependencies {
+    // Core
+    implementation("androidx.core:core-ktx:1.15.0")
+    implementation("androidx.lifecycle:lifecycle-service:2.8.7")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
+
+    // WebSocket
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
+
+    // Voice: Deepgram STT
+    implementation("com.squareup.okhttp3:okhttp:4.12.0") // WebSocket for streaming STT
+
+    // Voice: ElevenLabs TTS
+    implementation("com.squareup.retrofit2:retrofit:2.11.0")
+    implementation("com.squareup.retrofit2:converter-gson:2.11.0")
+
+    // Avatar: Duix SDK (add from local AAR or Maven)
+    // implementation(files("libs/duix-sdk-1.0.aar"))
+
+    // Compose UI for overlay
+    implementation(platform("androidx.compose:compose-bom:2024.12.01"))
+    implementation("androidx.compose.ui:ui")
+    implementation("androidx.compose.material3:material3")
+}
+</pre>
+
+<h3>Required Permissions (AndroidManifest.xml)</h3>
+<pre>
+&lt;manifest xmlns:android="http://schemas.android.com/apk/res/android"&gt;
+    &lt;!-- Network for WebSocket + API calls --&gt;
+    &lt;uses-permission android:name="android.permission.INTERNET" /&gt;
+    &lt;uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" /&gt;
+
+    &lt;!-- Overlay (floating avatar) --&gt;
+    &lt;uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" /&gt;
+
+    &lt;!-- Microphone for voice input --&gt;
+    &lt;uses-permission android:name="android.permission.RECORD_AUDIO" /&gt;
+
+    &lt;!-- Foreground service --&gt;
+    &lt;uses-permission android:name="android.permission.FOREGROUND_SERVICE" /&gt;
+    &lt;uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" /&gt;
+
+    &lt;application ...&gt;
+        &lt;!-- Accessibility Service for screen reading + automation --&gt;
+        &lt;service
+            android:name=".FaceService"
+            android:exported="false"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"&gt;
+            &lt;intent-filter&gt;
+                &lt;action android:name="android.accessibilityservice.AccessibilityService" /&gt;
+            &lt;/intent-filter&gt;
+            &lt;meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/accessibility_config" /&gt;
+        &lt;/service&gt;
+    &lt;/application&gt;
+&lt;/manifest&gt;
+</pre>
+
+<h2>3.2 FaceService Implementation</h2>
+<p class="time-est">⏱ Estimated: 3–4 days</p>
+
+<h3>Complete Kotlin Implementation</h3>
+<pre>
+// FaceService.kt — Core AccessibilityService
+package com.agentos.face
+
+import android.accessibilityservice.AccessibilityService
+import android.accessibilityservice.AccessibilityServiceInfo
+import android.accessibilityservice.GestureDescription
+import android.content.Intent
+import android.graphics.Path
+import android.graphics.PixelFormat
+import android.os.Build
+import android.view.*
+import android.view.accessibility.AccessibilityEvent
+import android.view.accessibility.AccessibilityNodeInfo
+import android.widget.FrameLayout
+import kotlinx.coroutines.*
+import kotlinx.serialization.json.*
+
+class FaceService : AccessibilityService() {
+
+    private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
+    private var overlayView: View? = null
+    private var windowManager: WindowManager? = null
+    private lateinit var nerveCenterClient: NerveCenterClient
+    private lateinit var voiceLoop: VoiceLoop
+
+    // ── Lifecycle ──────────────────────────────────────────────────
+    override fun onServiceConnected() {
+        super.onServiceConnected()
+
+        // Configure accessibility capabilities
+        serviceInfo = serviceInfo.apply {
+            eventTypes = AccessibilityEvent.TYPES_ALL_MASK
+            feedbackType = AccessibilityServiceInfo.FEEDBACK_GENERIC
+            flags = AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS or
+                    AccessibilityServiceInfo.FLAG_REPORT_VIEW_IDS or
+                    AccessibilityServiceInfo.FLAG_INCLUDE_NOT_IMPORTANT_VIEWS
+            notificationTimeout = 100
+        }
+
+        windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
+        setupOverlay()
+
+        // Connect to nerve center
+        nerveCenterClient = NerveCenterClient(
+            url = "ws://YOUR_SERVER:9090",
+            onStateUpdate = { state -&gt; updateOverlayState(state) },
+            onActionRequest = { action -&gt; executeAction(action) }
+        )
+        nerveCenterClient.connect()
+
+        // Start voice loop
+        voiceLoop = VoiceLoop(
+            deepgramKey = BuildConfig.DEEPGRAM_KEY,
+            elevenLabsKey = BuildConfig.ELEVENLABS_KEY,
+            onTranscription = { text -&gt;
+                nerveCenterClient.sendVoiceInput(text)
+            }
+        )
+    }
+
+    override fun onAccessibilityEvent(event: AccessibilityEvent?) {
+        event ?: return
+        // Extract screen context on window changes
+        if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED ||
+            event.eventType == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED) {
+            scope.launch {
+                val context = readScreen()
+                nerveCenterClient.sendScreenContext(context)
+            }
+        }
+    }
+
+    override fun onInterrupt() {}
+
+    override fun onDestroy() {
+        scope.cancel()
+        nerveCenterClient.disconnect()
+        removeOverlay()
+        super.onDestroy()
+    }
+
+    // ── Screen Reading ─────────────────────────────────────────────
+    fun readScreen(): Map&lt;String, Any&gt; {
+        val root = rootInActiveWindow ?: return emptyMap()
+        val elements = mutableListOf&lt;Map&lt;String, Any?&gt;&gt;()
+        traverseNode(root, elements, depth = 0, maxDepth = 8)
+
+        return mapOf(
+            "packageName" to (root.packageName?.toString() ?: ""),
+            "windowTitle" to (root.window?.title?.toString() ?: ""),
+            "elementCount" to elements.size,
+            "elements" to elements.take(100), // Cap at 100 elements
+            "timestamp" to System.currentTimeMillis()
+        )
+    }
+
+    private fun traverseNode(
+        node: AccessibilityNodeInfo,
+        out: MutableList&lt;Map&lt;String, Any?&gt;&gt;,
+        depth: Int,
+        maxDepth: Int
+    ) {
+        if (depth &gt; maxDepth) return
+        val bounds = android.graphics.Rect()
+        node.getBoundsInScreen(bounds)
+
+        out.add(mapOf(
+            "class" to node.className?.toString(),
+            "text" to node.text?.toString(),
+            "contentDesc" to node.contentDescription?.toString(),
+            "viewId" to node.viewIdResourceName,
+            "clickable" to node.isClickable,
+            "editable" to node.isEditable,
+            "bounds" to "${bounds.left},${bounds.top},${bounds.right},${bounds.bottom}",
+            "depth" to depth
+        ))
+
+        for (i in 0 until node.childCount) {
+            node.getChild(i)?.let { traverseNode(it, out, depth + 1, maxDepth) }
+        }
+    }
+
+    // ── Automation ─────────────────────────────────────────────────
+    fun performTap(x: Float, y: Float, callback: ((Boolean) -&gt; Unit)? = null) {
+        val path = Path().apply { moveTo(x, y) }
+        val gesture = GestureDescription.Builder()
+            .addStroke(GestureDescription.StrokeDescription(path, 0, 100))
+            .build()
+        dispatchGesture(gesture, object : GestureResultCallback() {
+            override fun onCompleted(gestureDescription: GestureDescription?) {
+                callback?.invoke(true)
+            }
+            override fun onCancelled(gestureDescription: GestureDescription?) {
+                callback?.invoke(false)
+            }
+        }, null)
+    }
+
+    fun performType(text: String) {
+        val root = rootInActiveWindow ?: return
+        val focused = findFocusedEditable(root) ?: return
+        val args = android.os.Bundle().apply {
+            putCharSequence(
+                AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE,
+                text
+            )
+        }
+        focused.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args)
+    }
+
+    fun performSwipe(startX: Float, startY: Float, endX: Float, endY: Float, durationMs: Long = 300) {
+        val path = Path().apply {
+            moveTo(startX, startY)
+            lineTo(endX, endY)
+        }
+        val gesture = GestureDescription.Builder()
+            .addStroke(GestureDescription.StrokeDescription(path, 0, durationMs))
+            .build()
+        dispatchGesture(gesture, null, null)
+    }
+
+    private fun findFocusedEditable(node: AccessibilityNodeInfo): AccessibilityNodeInfo? {
+        if (node.isFocused &amp;&amp; node.isEditable) return node
+        for (i in 0 until node.childCount) {
+            node.getChild(i)?.let { child -&gt;
+                findFocusedEditable(child)?.let { return it }
+            }
+        }
+        return null
+    }
+
+    // ── Action Dispatcher ──────────────────────────────────────────
+    private fun executeAction(action: Map&lt;String, Any?&gt;) {
+        when (action["action"]) {
+            "tap" -&gt; {
+                val x = (action["x"] as? Number)?.toFloat() ?: return
+                val y = (action["y"] as? Number)?.toFloat() ?: return
+                performTap(x, y)
+            }
+            "type" -&gt; {
+                val text = action["text"] as? String ?: return
+                performType(text)
+            }
+            "swipe" -&gt; {
+                val sx = (action["startX"] as? Number)?.toFloat() ?: return
+                val sy = (action["startY"] as? Number)?.toFloat() ?: return
+                val ex = (action["endX"] as? Number)?.toFloat() ?: return
+                val ey = (action["endY"] as? Number)?.toFloat() ?: return
+                performSwipe(sx, sy, ex, ey)
+            }
+            "back" -&gt; performGlobalAction(GLOBAL_ACTION_BACK)
+            "home" -&gt; performGlobalAction(GLOBAL_ACTION_HOME)
+            "recents" -&gt; performGlobalAction(GLOBAL_ACTION_RECENTS)
+            "read_screen" -&gt; {
+                scope.launch {
+                    val ctx = readScreen()
+                    nerveCenterClient.sendScreenContext(ctx)
+                }
+            }
+        }
+    }
+
+    // ── Overlay ────────────────────────────────────────────────────
+    private fun setupOverlay() {
+        val params = WindowManager.LayoutParams(
+            200, 200,
+            WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                    WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
+            PixelFormat.TRANSLUCENT
+        ).apply {
+            gravity = Gravity.TOP or Gravity.END
+            x = 16; y = 100
+        }
+
+        overlayView = FrameLayout(this).apply {
+            // Avatar view will be added here
+            setBackgroundResource(android.R.color.transparent)
+        }
+
+        windowManager?.addView(overlayView, params)
+    }
+
+    private fun updateOverlayState(state: Map&lt;String, Any?&gt;) {
+        // Update avatar expression, label, health bar
+        scope.launch(Dispatchers.Main) {
+            // Update overlay UI based on state
+        }
+    }
+
+    private fun removeOverlay() {
+        overlayView?.let { windowManager?.removeView(it) }
+    }
+}
+</pre>
+
+<h2>3.3 Avatar &amp; Voice Loop</h2>
+<p class="time-est">⏱ Estimated: 2–3 days</p>
+
+<h3>Voice Loop Implementation</h3>
+<pre>
+// VoiceLoop.kt — Deepgram STT + ElevenLabs TTS Pipeline
+package com.agentos.face
+
+import android.media.AudioFormat
+import android.media.AudioRecord
+import android.media.AudioTrack
+import android.media.MediaRecorder
+import kotlinx.coroutines.*
+import okhttp3.*
+import okio.ByteString.Companion.toByteString
+import java.io.ByteArrayOutputStream
+import java.net.URL
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+
+class VoiceLoop(
+    private val deepgramKey: String,
+    private val elevenLabsKey: String,
+    private val elevenLabsVoice: String = "21m00Tcm4TlvDq8ikWAM", // Rachel
+    private val onTranscription: (String) -&gt; Unit
+) {
+    private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+    private var sttSocket: WebSocket? = null
+    private var audioRecord: AudioRecord? = null
+    private var isListening = false
+
+    // ── Deepgram STT (Streaming WebSocket) ─────────────────────────
+    fun startListening() {
+        if (isListening) return
+        isListening = true
+
+        val client = OkHttpClient.Builder()
+            .readTimeout(0, java.util.concurrent.TimeUnit.MILLISECONDS)
+            .build()
+
+        val request = Request.Builder()
+            .url("wss://api.deepgram.com/v1/listen?" +
+                "model=nova-2&amp;language=en&amp;smart_format=true&amp;" +
+                "encoding=linear16&amp;sample_rate=16000&amp;channels=1")
+            .addHeader("Authorization", "Token $deepgramKey")
+            .build()
+
+        sttSocket = client.newWebSocket(request, object : WebSocketListener() {
+            override fun onOpen(webSocket: WebSocket, response: Response) {
+                startAudioCapture(webSocket)
+            }
+
+            override fun onMessage(webSocket: WebSocket, text: String) {
+                // Parse Deepgram response
+                try {
+                    val json = org.json.JSONObject(text)
+                    val channel = json.optJSONObject("channel") ?: return
+                    val alt = channel.optJSONArray("alternatives")?.optJSONObject(0) ?: return
+                    val transcript = alt.optString("transcript", "")
+                    val isFinal = json.optBoolean("is_final", false)
+                    if (transcript.isNotBlank() &amp;&amp; isFinal) {
+                        onTranscription(transcript)
+                    }
+                } catch (_: Exception) {}
+            }
+
+            override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
+                isListening = false
+                // Reconnect after delay
+                scope.launch {
+                    delay(3000)
+                    startListening()
+                }
+            }
+        })
+    }
+
+    private fun startAudioCapture(ws: WebSocket) {
+        val sampleRate = 16000
+        val bufferSize = AudioRecord.getMinBufferSize(
+            sampleRate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT
+        )
+
+        audioRecord = AudioRecord(
+            MediaRecorder.AudioSource.MIC,
+            sampleRate,
+            AudioFormat.CHANNEL_IN_MONO,
+            AudioFormat.ENCODING_PCM_16BIT,
+            bufferSize * 2
+        )
+
+        audioRecord?.startRecording()
+        scope.launch {
+            val buffer = ByteArray(bufferSize)
+            while (isListening) {
+                val read = audioRecord?.read(buffer, 0, buffer.size) ?: -1
+                if (read &gt; 0) {
+                    ws.send(buffer.copyOf(read).toByteString())
+                }
+            }
+        }
+    }
+
+    fun stopListening() {
+        isListening = false
+        audioRecord?.stop()
+        audioRecord?.release()
+        sttSocket?.close(1000, "Stopping")
+    }
+
+    // ── ElevenLabs TTS ─────────────────────────────────────────────
+    suspend fun speak(text: String) = withContext(Dispatchers.IO) {
+        val client = OkHttpClient()
+        val body = RequestBody.create(
+            MediaType.parse("application/json"),
+            """{"text":"${text.replace("\"", "\\\"")}","model_id":"eleven_turbo_v2_5","voice_settings":{"stability":0.5,"similarity_boost":0.75}}"""
+        )
+
+        val request = Request.Builder()
+            .url("https://api.elevenlabs.io/v1/text-to-speech/$elevenLabsVoice")
+            .addHeader("xi-api-key", elevenLabsKey)
+            .addHeader("Accept", "audio/mpeg")
+            .post(body)
+            .build()
+
+        val response = client.newCall(request).execute()
+        if (!response.isSuccessful) return@withContext
+
+        val audioBytes = response.body()?.bytes() ?: return@withContext
+        playAudio(audioBytes)
+    }
+
+    private fun playAudio(mp3Bytes: ByteArray) {
+        // Decode and play MP3 using Android MediaPlayer
+        val tempFile = java.io.File.createTempFile("tts_", ".mp3")
+        tempFile.writeBytes(mp3Bytes)
+        val player = android.media.MediaPlayer()
+        player.setDataSource(tempFile.absolutePath)
+        player.prepare()
+        player.start()
+        player.setOnCompletionListener {
+            it.release()
+            tempFile.delete()
+        }
+    }
+
+    fun destroy() {
+        stopListening()
+        scope.cancel()
+    }
+}
+</pre>
+
+<h2>3.4 WebSocket Client</h2>
+<p class="time-est">⏱ Estimated: 1–2 days</p>
+
+<h3>Complete Kotlin Implementation</h3>
+<pre>
+// NerveCenterClient.kt — WebSocket Client with Reconnection
+package com.agentos.face
+
+import kotlinx.coroutines.*
+import kotlinx.serialization.json.*
+import okhttp3.*
+import java.util.concurrent.TimeUnit
+
+class NerveCenterClient(
+    private val url: String,
+    private val authToken: String? = null,
+    private val onStateUpdate: (Map&lt;String, Any?&gt;) -&gt; Unit,
+    private val onActionRequest: (Map&lt;String, Any?&gt;) -&gt; Unit,
+    private val reconnectDelayMs: Long = 3000,
+    private val maxReconnectDelayMs: Long = 30000
+) {
+    private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+    private val client = OkHttpClient.Builder()
+        .readTimeout(0, TimeUnit.MILLISECONDS)
+        .pingInterval(30, TimeUnit.SECONDS)
+        .build()
+    private var socket: WebSocket? = null
+    private var isConnected = false
+    private var reconnectAttempts = 0
+    private val json = Json { ignoreUnknownKeys = true }
+    private val messageQueue = mutableListOf&lt;String&gt;()
+
+    fun connect() {
+        val connectUrl = if (authToken != null) "$url?token=$authToken" else url
+        val request = Request.Builder().url(connectUrl).build()
+
+        socket = client.newWebSocket(request, object : WebSocketListener() {
+            override fun onOpen(webSocket: WebSocket, response: Response) {
+                isConnected = true
+                reconnectAttempts = 0
+                // Flush queued messages
+                synchronized(messageQueue) {
+                    messageQueue.forEach { webSocket.send(it) }
+                    messageQueue.clear()
+                }
+            }
+
+            override fun onMessage(webSocket: WebSocket, text: String) {
+                handleMessage(text)
+            }
+
+            override fun onClosing(webSocket: WebSocket, code: Int, reason: String) {
+                webSocket.close(1000, null)
+                isConnected = false
+            }
+
+            override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
+                isConnected = false
+                scheduleReconnect()
+            }
+        })
+    }
+
+    private fun handleMessage(raw: String) {
+        try {
+            val msg = json.parseToJsonElement(raw).jsonObject
+            when (msg["type"]?.jsonPrimitive?.content) {
+                "state_sync", "face_state" -&gt; {
+                    val state = msg.toMap()
+                    onStateUpdate(state)
+                }
+                "artifact_complete" -&gt; {
+                    val data = msg["data"]?.jsonObject?.toMap() ?: emptyMap()
+                    onStateUpdate(mapOf("expression" to "excited", "label" to "Task done!"))
+                }
+                "action_request" -&gt; {
+                    val action = msg["data"]?.jsonObject?.toMap() ?: emptyMap()
+                    onActionRequest(action)
+                }
+                "pong" -&gt; { /* keep-alive ack */ }
+            }
+        } catch (_: Exception) {}
+    }
+
+    fun sendVoiceInput(text: String) = send("""{"type":"voice_input","text":"${text.esc()}"}""")
+    fun sendScreenContext(data: Map&lt;String, Any&gt;) = send("""{"type":"screen_context","data":${Json.encodeToString(JsonObject.serializer(), data.toJsonObject())}}""")
+    fun sendPing() = send("""{"type":"ping"}""")
+
+    private fun send(payload: String) {
+        if (isConnected) {
+            socket?.send(payload)
+        } else {
+            synchronized(messageQueue) { messageQueue.add(payload) }
+        }
+    }
+
+    private fun scheduleReconnect() {
+        reconnectAttempts++
+        val delay = minOf(reconnectDelayMs * (1L shl minOf(reconnectAttempts, 5)), maxReconnectDelayMs)
+        scope.launch {
+            delay(delay)
+            connect()
+        }
+    }
+
+    fun disconnect() {
+        scope.cancel()
+        socket?.close(1000, "Client disconnect")
+    }
+
+    private fun String.esc() = replace("\"", "\\\"").replace("\n", "\\n")
+    private fun JsonObject.toMap(): Map&lt;String, Any?&gt; = entries.associate { (k, v) -&gt;
+        k to when (v) {
+            is JsonPrimitive -&gt; v.contentOrNull ?: v.booleanOrNull ?: v.intOrNull
+            is JsonObject -&gt; v.toMap()
+            else -&gt; v.toString()
+        }
+    }
+    private fun Map&lt;String, Any&gt;.toJsonObject(): JsonObject = JsonObject(mapValues { (_, v) -&gt;
+        when (v) {
+            is String -&gt; JsonPrimitive(v)
+            is Number -&gt; JsonPrimitive(v)
+            is Boolean -&gt; JsonPrimitive(v)
+            else -&gt; JsonPrimitive(v.toString())
+        }
+    })
+}
+</pre>
+
+<!-- ============================================================== -->
+<!-- PART 4: PRODUCTION HARDENING (PHASE 3)                          -->
+<!-- ============================================================== -->
+<div class="page-break"></div>
+<h1>PART 4: Production Hardening — Phase 3: Reliability</h1>
+
+<h2>4.1 Continuous Self-Healing</h2>
+<p class="time-est">⏱ Estimated: 2–3 days</p>
+
+<h3>Background Monitoring Loop</h3>
+<pre>
+# backend/continuous_monitor.py — Background Health Monitor
+import asyncio
+import logging
+import json
+from datetime import datetime, timezone
+
+from self_healing import SelfHealingEngine, SystemHealth
+
+logger = logging.getLogger(__name__)
+
+
+class ContinuousMonitor:
+    """Background loop that checks system health and triggers recovery."""
+
+    def __init__(self, engine: SelfHealingEngine, check_interval: int = 60):
+        self.engine = engine
+        self.interval = check_interval
+        self._running = False
+        self._history: list[dict] = []
+        self._snapshot_schedule: list[dict] = []
+
+    async def start(self):
+        """Start the continuous monitoring loop."""
+        self._running = True
+        logger.info("[monitor] Starting continuous health monitor (interval=%ds)", self.interval)
+
+        while self._running:
+            try:
+                health = await self.engine.run_health_check()
+                entry = {
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                    "score": health.score,
+                    "status": health.overall_status,
+                    "cpu": health.cpu_percent,
+                    "memory": health.memory_percent,
+                    "disk": health.disk_percent,
+                }
+                self._history.append(entry)
+                self._history = self._history[-1000:]  # Keep last 1000 entries
+
+                # Trend detection: 3 consecutive degraded = alert
+                recent = self._history[-3:]
+                if len(recent) == 3 and all(h["status"] != "healthy" for h in recent):
+                    logger.warning("[monitor] Degradation trend detected! Triggering recovery.")
+                    await self.engine.recover(trigger="trend_detection")
+
+                # Snapshot scheduling: every 6 hours if healthy
+                if health.score &gt;= 80 and self._should_snapshot():
+                    await self._take_snapshot(health)
+
+            except Exception as e:
+                logger.error("[monitor] Health check failed: %s", e)
+
+            await asyncio.sleep(self.interval)
+
+    def stop(self):
+        self._running = False
+
+    def _should_snapshot(self) -&gt; bool:
+        if not self._snapshot_schedule:
+            return True
+        last = self._snapshot_schedule[-1]
+        elapsed = (datetime.now(timezone.utc) - datetime.fromisoformat(last["timestamp"])).total_seconds()
+        return elapsed &gt; 6 * 3600  # 6 hours
+
+    async def _take_snapshot(self, health: SystemHealth):
+        snapshot_id = f"snap_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}"
+        self._snapshot_schedule.append({
+            "id": snapshot_id,
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "health_score": health.score,
+        })
+        logger.info("[monitor] Snapshot created: %s (score=%d)", snapshot_id, health.score)
+
+    def get_history(self, limit: int = 100) -&gt; list[dict]:
+        return self._history[-limit:]
+</pre>
+
+<h2>4.2 Logging &amp; Observability</h2>
+<p class="time-est">⏱ Estimated: 2 days</p>
+
+<h3>Structured Logging Setup</h3>
+<pre>
+# backend/observability.py — Structured Logging + Metrics
+import logging
+import json
+import time
+from datetime import datetime, timezone
+from dataclasses import dataclass, field, asdict
+from typing import Dict, Optional
+from collections import defaultdict
+
+
+class JSONFormatter(logging.Formatter):
+    """Structured JSON log formatter for production."""
+
+    def format(self, record: logging.LogRecord) -&gt; str:
+        log_entry = {
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "level": record.levelname,
+            "logger": record.name,
+            "message": record.getMessage(),
+            "module": record.module,
+            "function": record.funcName,
+            "line": record.lineno,
+        }
+        if record.exc_info and record.exc_info[1]:
+            log_entry["exception"] = str(record.exc_info[1])
+            log_entry["traceback"] = self.formatException(record.exc_info)
+        if hasattr(record, "extra_data"):
+            log_entry["data"] = record.extra_data
+        return json.dumps(log_entry)
+
+
+def setup_structured_logging(level: str = "INFO"):
+    """Configure structured JSON logging for all loggers."""
+    handler = logging.StreamHandler()
+    handler.setFormatter(JSONFormatter())
+    root = logging.getLogger()
+    root.handlers = [handler]
+    root.setLevel(getattr(logging, level.upper(), logging.INFO))
+
+
+@dataclass
+class MetricsCollector:
+    """Lightweight in-process metrics collector."""
+    counters: Dict[str, int] = field(default_factory=lambda: defaultdict(int))
+    gauges: Dict[str, float] = field(default_factory=dict)
+    histograms: Dict[str, list] = field(default_factory=lambda: defaultdict(list))
+
+    def inc(self, name: str, value: int = 1):
+        self.counters[name] += value
+
+    def gauge(self, name: str, value: float):
+        self.gauges[name] = value
+
+    def observe(self, name: str, value: float):
+        hist = self.histograms[name]
+        hist.append(value)
+        if len(hist) &gt; 10000:
+            self.histograms[name] = hist[-5000:]
+
+    def snapshot(self) -&gt; dict:
+        result = {
+            "counters": dict(self.counters),
+            "gauges": dict(self.gauges),
+            "histograms": {},
+        }
+        for name, values in self.histograms.items():
+            if values:
+                sorted_v = sorted(values)
+                n = len(sorted_v)
+                result["histograms"][name] = {
+                    "count": n,
+                    "min": sorted_v[0],
+                    "max": sorted_v[-1],
+                    "mean": sum(sorted_v) / n,
+                    "p50": sorted_v[n // 2],
+                    "p95": sorted_v[int(n * 0.95)],
+                    "p99": sorted_v[int(n * 0.99)],
+                }
+        return result
+
+
+# Global metrics instance
+metrics = MetricsCollector()
+
+
+class RequestTimer:
+    """Context manager for timing API requests."""
+    def __init__(self, endpoint: str):
+        self.endpoint = endpoint
+        self.start = 0.0
+
+    def __enter__(self):
+        self.start = time.monotonic()
+        metrics.inc(f"requests.{self.endpoint}.total")
+        return self
+
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        duration_ms = (time.monotonic() - self.start) * 1000
+        metrics.observe(f"requests.{self.endpoint}.duration_ms", duration_ms)
+        if exc_type:
+            metrics.inc(f"requests.{self.endpoint}.errors")
+</pre>
+
+<h3>Metrics Endpoint (add to pythonserver.py)</h3>
+<pre>
+from observability import metrics, setup_structured_logging, RequestTimer
+
+# Call during startup:
+setup_structured_logging("INFO")
+
+@app.get("/metrics")
+async def get_metrics():
+    """Prometheus-compatible metrics endpoint."""
+    return metrics.snapshot()
+
+# Usage in endpoints:
+@app.post("/memory/write")
+async def write_memory(request: WriteRequest):
+    with RequestTimer("memory_write"):
+        # ... existing code ...
+        pass
+</pre>
+
+<h2>4.3 Error Handling &amp; Resilience</h2>
+<p class="time-est">⏱ Estimated: 2 days</p>
+
+<h3>Circuit Breaker Pattern</h3>
+<pre>
+# backend/resilience.py — Circuit Breaker + Retry Policies
+import asyncio
+import time
+import random
+import logging
+from enum import Enum
+from typing import Callable, Any, Optional
+from functools import wraps
+
+logger = logging.getLogger(__name__)
+
+
+class CircuitState(Enum):
+    CLOSED = "closed"       # Normal operation
+    OPEN = "open"           # Failing, reject calls
+    HALF_OPEN = "half_open" # Testing recovery
+
+
+class CircuitBreaker:
+    """Circuit breaker for external service calls."""
+
+    def __init__(
+        self,
+        name: str,
+        failure_threshold: int = 5,
+        recovery_timeout: float = 30.0,
+        half_open_max_calls: int = 3,
+    ):
+        self.name = name
+        self.failure_threshold = failure_threshold
+        self.recovery_timeout = recovery_timeout
+        self.half_open_max_calls = half_open_max_calls
+        self.state = CircuitState.CLOSED
+        self.failure_count = 0
+        self.last_failure_time = 0.0
+        self.half_open_calls = 0
+
+    async def call(self, func: Callable, *args, **kwargs) -&gt; Any:
+        if self.state == CircuitState.OPEN:
+            if time.monotonic() - self.last_failure_time &gt; self.recovery_timeout:
+                self.state = CircuitState.HALF_OPEN
+                self.half_open_calls = 0
+                logger.info("[circuit:%s] Transitioning to HALF_OPEN", self.name)
+            else:
+                raise CircuitOpenError(f"Circuit '{self.name}' is OPEN")
+
+        if self.state == CircuitState.HALF_OPEN:
+            self.half_open_calls += 1
+            if self.half_open_calls &gt; self.half_open_max_calls:
+                self.state = CircuitState.OPEN
+                self.last_failure_time = time.monotonic()
+                raise CircuitOpenError(f"Circuit '{self.name}' half-open limit exceeded")
+
+        try:
+            result = await func(*args, **kwargs)
+            self._on_success()
+            return result
+        except Exception as e:
+            self._on_failure()
+            raise
+
+    def _on_success(self):
+        if self.state == CircuitState.HALF_OPEN:
+            self.state = CircuitState.CLOSED
+            logger.info("[circuit:%s] Recovered → CLOSED", self.name)
+        self.failure_count = 0
+
+    def _on_failure(self):
+        self.failure_count += 1
+        self.last_failure_time = time.monotonic()
+        if self.failure_count &gt;= self.failure_threshold:
+            self.state = CircuitState.OPEN
+            logger.warning("[circuit:%s] Tripped → OPEN (failures=%d)", self.name, self.failure_count)
+
+
+class CircuitOpenError(Exception):
+    pass
+
+
+def retry_with_backoff(
+    max_attempts: int = 3,
+    base_delay: float = 1.0,
+    max_delay: float = 30.0,
+    retryable_exceptions: tuple = (Exception,),
+):
+    """Decorator for async functions with exponential backoff retry."""
+    def decorator(func):
+        @wraps(func)
+        async def wrapper(*args, **kwargs):
+            last_exception = None
+            for attempt in range(1, max_attempts + 1):
+                try:
+                    return await func(*args, **kwargs)
+                except retryable_exceptions as e:
+                    last_exception = e
+                    if attempt == max_attempts:
+                        raise
+                    delay = min(max_delay, base_delay * (2 ** (attempt - 1)))
+                    delay += random.uniform(0, delay * 0.3)
+                    logger.warning(
+                        "[retry] %s attempt %d/%d failed: %s. Retrying in %.1fs",
+                        func.__name__, attempt, max_attempts, e, delay
+                    )
+                    await asyncio.sleep(delay)
+            raise last_exception
+        return wrapper
+    return decorator
+
+
+# ── Usage Examples ──────────────────────────────────────────────────
+# Circuit breaker for AI provider
+ai_circuit = CircuitBreaker("ai_provider", failure_threshold=3, recovery_timeout=60)
+
+# Retry decorator on a function
+@retry_with_backoff(max_attempts=3, base_delay=2.0)
+async def call_ai_with_retry(base_url, api_key, model, prompt):
+    return await ai_circuit.call(
+        call_ai, base_url=base_url, api_key=api_key, model=model,
+        system_prompt="You are helpful.", user_message=prompt
+    )
+</pre>
+
+<h2>4.4 Security Hardening</h2>
+<p class="time-est">⏱ Estimated: 2–3 days</p>
+
+<h3>Security Checklist</h3>
+<table>
+<tr><th>Area</th><th>Action</th><th>Priority</th><th>Implementation</th></tr>
+<tr><td>API Keys</td><td>Key rotation mechanism</td><td><span class="badge badge-red">Critical</span></td><td>Environment-based rotation, secrets manager integration</td></tr>
+<tr><td>Witness Gate</td><td>Mandatory for all high-risk tools</td><td><span class="badge badge-red">Critical</span></td><td>Already implemented — enforce in production config</td></tr>
+<tr><td>Memory</td><td>Encrypt at-rest data</td><td><span class="badge badge-yellow">High</span></td><td>AES-256-GCM encryption for leaf JSON files</td></tr>
+<tr><td>Transport</td><td>TLS for all connections</td><td><span class="badge badge-red">Critical</span></td><td>NATS TLS config, HTTPS for API, WSS for face</td></tr>
+<tr><td>Authentication</td><td>Token-based auth for all endpoints</td><td><span class="badge badge-red">Critical</span></td><td>JWT tokens with HMAC-SHA256</td></tr>
+<tr><td>Audit</td><td>Log all tool executions</td><td><span class="badge badge-yellow">High</span></td><td>Structured audit log with immutable storage</td></tr>
+<tr><td>Input</td><td>Sanitize all user inputs</td><td><span class="badge badge-yellow">High</span></td><td>Input validation middleware</td></tr>
+<tr><td>Rate Limiting</td><td>Protect API from abuse</td><td><span class="badge badge-yellow">High</span></td><td>Token bucket per client IP</td></tr>
+</table>
+
+<h3>API Authentication Middleware</h3>
+<pre>
+# backend/auth.py — JWT Authentication for FastAPI
+import os
+import hmac
+import hashlib
+import json
+import time
+import base64
+from typing import Optional
+from fastapi import Request, HTTPException
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+
+SECRET = os.getenv("AUTH_SECRET", "change-me-in-production")
+
+def create_token(subject: str, ttl_seconds: int = 3600) -&gt; str:
+    header = base64.urlsafe_b64encode(json.dumps({"alg": "HS256", "typ": "JWT"}).encode()).decode().rstrip("=")
+    payload_data = {"sub": subject, "iat": int(time.time()), "exp": int(time.time()) + ttl_seconds}
+    payload = base64.urlsafe_b64encode(json.dumps(payload_data).encode()).decode().rstrip("=")
+    signature = hmac.new(SECRET.encode(), f"{header}.{payload}".encode(), hashlib.sha256).digest()
+    sig_b64 = base64.urlsafe_b64encode(signature).decode().rstrip("=")
+    return f"{header}.{payload}.{sig_b64}"
+
+def verify_token(token: str) -&gt; Optional[dict]:
+    try:
+        parts = token.split(".")
+        if len(parts) != 3:
+            return None
+        header, payload, sig = parts
+        expected_sig = hmac.new(SECRET.encode(), f"{header}.{payload}".encode(), hashlib.sha256).digest()
+        expected_b64 = base64.urlsafe_b64encode(expected_sig).decode().rstrip("=")
+        if not hmac.compare_digest(sig, expected_b64):
+            return None
+        padding = 4 - len(payload) % 4
+        payload_json = json.loads(base64.urlsafe_b64decode(payload + "=" * padding))
+        if payload_json.get("exp", 0) &lt; time.time():
+            return None
+        return payload_json
+    except Exception:
+        return None
+
+class JWTAuth:
+    """FastAPI dependency for JWT authentication."""
+    async def __call__(self, request: Request) -&gt; dict:
+        auth_header = request.headers.get("Authorization", "")
+        if not auth_header.startswith("Bearer "):
+            raise HTTPException(status_code=401, detail="Missing authorization")
+        token = auth_header[7:]
+        claims = verify_token(token)
+        if not claims:
+            raise HTTPException(status_code=401, detail="Invalid or expired token")
+        return claims
+
+require_auth = JWTAuth()
+</pre>
+
+<!-- ============================================================== -->
+<!-- PART 5: DEPLOYMENT (PHASE 4)                                    -->
+<!-- ============================================================== -->
+<div class="page-break"></div>
+<h1>PART 5: Deployment — Phase 4: Going Live</h1>
+
+<h2>5.1 Local Deployment</h2>
+<p class="time-est">⏱ Estimated: 1 day</p>
+
+<h3>Docker Compose Setup</h3>
+<pre>
+# docker-compose.yml
+version: "3.9"
+
+services:
+  nats:
+    image: nats:latest
+    command: ["-js", "-m", "8222"]
+    ports:
+      - "4222:4222"
+      - "8222:8222"
+    volumes:
+      - nats-data:/data
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    ports:
+      - "8765:8765"
+    environment:
+      - NATS_URL=nats://nats:4222
+      - NVIDIA_API_KEY=${NVIDIA_API_KEY}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - OLLAMA_URL=${OLLAMA_URL:-https://api.ollama.com}
+      - OLLAMA_API_KEY=${OLLAMA_API_KEY}
+      - AUTH_SECRET=${AUTH_SECRET:-change-me}
+    depends_on:
+      - nats
+    volumes:
+      - memory-data:/app/.sovereign_memory_prod
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8765/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  kernel:
+    build:
+      context: .
+      dockerfile: Dockerfile.kernel
+    command: ["node", "dist/index.js", "swarm"]
+    environment:
+      - NATS_URL=nats://nats:4222
+      - SOVEREIGN_MEMORY_URL=http://backend:8765
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - MAX_WORKERS=3
+      - WITNESS_AUTO_APPROVE=true
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+  nerve-center:
+    build:
+      context: .
+      dockerfile: Dockerfile.kernel
+    command: ["node", "dist/nerve-center.js"]
+    ports:
+      - "9090:9090"
+    environment:
+      - NATS_URL=nats://nats:4222
+      - WS_PORT=9090
+      - NERVE_AUTH_TOKEN=${NERVE_AUTH_TOKEN}
+    depends_on:
+      - nats
+    restart: unless-stopped
+
+volumes:
+  nats-data:
+  memory-data:
+</pre>
+
+<h3>Dockerfiles</h3>
+<pre>
+# Dockerfile.backend
+FROM python:3.11-slim
+WORKDIR /app
+COPY backend/requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY backend/ .
+EXPOSE 8765
+CMD ["uvicorn", "pythonserver:app", "--host", "0.0.0.0", "--port", "8765"]
+</pre>
+<pre>
+# Dockerfile.kernel
+FROM node:20-slim
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci --production
+COPY dist/ ./dist/
+EXPOSE 9090
+CMD ["node", "dist/index.js"]
+</pre>
+
+<h3>Systemd Services (Alternative to Docker)</h3>
+<pre>
+# /etc/systemd/system/agent-os-backend.service
+[Unit]
+Description=Agent OS Backend API
+After=network.target nats.service
+Wants=nats.service
+
+[Service]
+Type=simple
+User=agentos
+WorkingDirectory=/opt/agent-os/backend
+ExecStart=/usr/bin/python3 -m uvicorn pythonserver:app --host 0.0.0.0 --port 8765
+EnvironmentFile=/opt/agent-os/.env
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
+</pre>
+<pre>
+# /etc/systemd/system/agent-os-kernel.service
+[Unit]
+Description=Agent OS TypeScript Kernel (Swarm Mode)
+After=agent-os-backend.service nats.service
+Requires=agent-os-backend.service
+
+[Service]
+Type=simple
+User=agentos
+WorkingDirectory=/opt/agent-os
+ExecStart=/usr/bin/node dist/index.js swarm
+EnvironmentFile=/opt/agent-os/.env
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+</pre>
+
+<h2>5.2 Cloud Deployment Options</h2>
+<p class="time-est">⏱ Estimated: 3–5 days</p>
+
+<h3>Kubernetes Manifests</h3>
+<pre>
+# k8s/namespace.yaml
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: agent-os
+---
+# k8s/nats.yaml
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: nats
+  namespace: agent-os
+spec:
+  serviceName: nats
+  replicas: 1
+  selector:
+    matchLabels: { app: nats }
+  template:
+    metadata:
+      labels: { app: nats }
+    spec:
+      containers:
+      - name: nats
+        image: nats:latest
+        args: ["-js", "-m", "8222", "-sd", "/data"]
+        ports:
+        - { containerPort: 4222, name: client }
+        - { containerPort: 8222, name: monitor }
+        volumeMounts:
+        - { name: data, mountPath: /data }
+  volumeClaimTemplates:
+  - metadata: { name: data }
+    spec:
+      accessModes: ["ReadWriteOnce"]
+      resources: { requests: { storage: 5Gi } }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: nats, namespace: agent-os }
+spec:
+  selector: { app: nats }
+  ports:
+  - { name: client, port: 4222 }
+  - { name: monitor, port: 8222 }
+---
+# k8s/backend.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: backend, namespace: agent-os }
+spec:
+  replicas: 2
+  selector:
+    matchLabels: { app: backend }
+  template:
+    metadata:
+      labels: { app: backend }
+    spec:
+      containers:
+      - name: backend
+        image: ghcr.io/your-org/agent-os-backend:latest
+        ports:
+        - { containerPort: 8765 }
+        env:
+        - { name: NATS_URL, value: "nats://nats.agent-os:4222" }
+        envFrom:
+        - secretRef: { name: agent-os-secrets }
+        readinessProbe:
+          httpGet: { path: /health, port: 8765 }
+          initialDelaySeconds: 5
+          periodSeconds: 10
+        resources:
+          requests: { cpu: 250m, memory: 512Mi }
+          limits: { cpu: "1", memory: 1Gi }
+---
+# k8s/kernel.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: kernel, namespace: agent-os }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: kernel }
+  template:
+    metadata:
+      labels: { app: kernel }
+    spec:
+      containers:
+      - name: kernel
+        image: ghcr.io/your-org/agent-os-kernel:latest
+        args: ["node", "dist/index.js", "swarm"]
+        env:
+        - { name: NATS_URL, value: "nats://nats.agent-os:4222" }
+        - { name: SOVEREIGN_MEMORY_URL, value: "http://backend.agent-os:8765" }
+        - { name: MAX_WORKERS, value: "5" }
+        envFrom:
+        - secretRef: { name: agent-os-secrets }
+        resources:
+          requests: { cpu: 500m, memory: 1Gi }
+          limits: { cpu: "2", memory: 2Gi }
+</pre>
+
+<h3>Terraform Configuration (AWS)</h3>
+<pre>
+# terraform/main.tf
+provider "aws" {
+  region = var.aws_region
+}
+
+module "vpc" {
+  source  = "terraform-aws-modules/vpc/aws"
+  version = "5.0"
+  name    = "agent-os-vpc"
+  cidr    = "10.0.0.0/16"
+  azs     = ["${var.aws_region}a", "${var.aws_region}b"]
+  private_subnets = ["10.0.1.0/24", "10.0.2.0/24"]
+  public_subnets  = ["10.0.101.0/24", "10.0.102.0/24"]
+  enable_nat_gateway = true
+}
+
+module "eks" {
+  source          = "terraform-aws-modules/eks/aws"
+  version         = "20.0"
+  cluster_name    = "agent-os"
+  cluster_version = "1.31"
+  vpc_id          = module.vpc.vpc_id
+  subnet_ids      = module.vpc.private_subnets
+
+  eks_managed_node_groups = {
+    workers = {
+      instance_types = ["t3.large"]
+      min_size       = 2
+      max_size       = 10
+      desired_size   = 3
+    }
+  }
+}
+
+resource "aws_secretsmanager_secret" "agent_os" {
+  name = "agent-os/api-keys"
+}
+
+output "cluster_endpoint" { value = module.eks.cluster_endpoint }
+output "cluster_name"     { value = module.eks.cluster_name }
+</pre>
+
+<h3>CI/CD Pipeline (GitHub Actions)</h3>
+<pre>
+# .github/workflows/deploy.yml
+name: Build & Deploy Agent OS
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_PREFIX: ${{ github.repository }}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-node@v4
+      with: { node-version: '20' }
+    - uses: actions/setup-python@v5
+      with: { python-version: '3.11' }
+    - run: npm ci && npm run check
+    - run: pip install -r backend/requirements.txt
+    - run: python -m py_compile backend/pythonserver.py backend/swarm.py backend/self_healing.py
+
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions: { contents: read, packages: write }
+    strategy:
+      matrix:
+        component: [backend, kernel]
+    steps:
+    - uses: actions/checkout@v4
+    - uses: docker/login-action@v3
+      with:
+        registry: ${{ env.REGISTRY }}
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
+    - uses: docker/build-push-action@v5
+      with:
+        context: .
+        file: Dockerfile.${{ matrix.component }}
+        push: true
+        tags: |
+          ${{ env.REGISTRY }}/${{ env.IMAGE_PREFIX }}-${{ matrix.component }}:latest
+          ${{ env.REGISTRY }}/${{ env.IMAGE_PREFIX }}-${{ matrix.component }}:${{ github.sha }}
+
+  deploy:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - uses: azure/setup-kubectl@v4
+    - run: |
+        kubectl set image deployment/backend backend=${{ env.REGISTRY }}/${{ env.IMAGE_PREFIX }}-backend:${{ github.sha }} -n agent-os
+        kubectl set image deployment/kernel kernel=${{ env.REGISTRY }}/${{ env.IMAGE_PREFIX }}-kernel:${{ github.sha }} -n agent-os
+        kubectl rollout status deployment/backend -n agent-os --timeout=120s
+        kubectl rollout status deployment/kernel -n agent-os --timeout=120s
+</pre>
+
+<h2>5.3 Scaling Strategy</h2>
+<p class="time-est">⏱ Estimated: 2 days for design, ongoing for implementation</p>
+
+<table>
+<tr><th>Component</th><th>Scaling Approach</th><th>Trigger</th><th>Configuration</th></tr>
+<tr><td>Workers</td><td>Horizontal (add more pods/threads)</td><td>NATS queue depth &gt; 50</td><td><code>MAX_WORKERS</code> env + K8s HPA</td></tr>
+<tr><td>Backend API</td><td>Horizontal (multiple replicas)</td><td>Request latency p95 &gt; 500ms</td><td>K8s HPA on CPU/memory</td></tr>
+<tr><td>NATS</td><td>Clustering (3-node)</td><td>Message throughput &gt; 10K/s</td><td>NATS cluster config with routes</td></tr>
+<tr><td>Memory Store</td><td>Shared volume → Database migration</td><td>Memory count &gt; 100K</td><td>PostgreSQL with pgvector</td></tr>
+<tr><td>Nerve Center</td><td>Multiple instances with sticky sessions</td><td>Connected faces &gt; 100</td><td>Load balancer with WS support</td></tr>
+</table>
+
+<h3>Kubernetes HPA</h3>
+<pre>
+# k8s/hpa.yaml
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata: { name: kernel-hpa, namespace: agent-os }
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: kernel
+  minReplicas: 1
+  maxReplicas: 10
+  metrics:
+  - type: Resource
+    resource:
+      name: cpu
+      target: { type: Utilization, averageUtilization: 70 }
+</pre>
+
+<!-- ============================================================== -->
+<!-- PART 6: DOCUMENTATION & PUBLISHING (PHASE 5)                    -->
+<!-- ============================================================== -->
+<div class="page-break"></div>
+<h1>PART 6: Documentation &amp; Publishing — Phase 5: Distribution</h1>
+
+<h2>6.1 User Documentation</h2>
+<p class="time-est">⏱ Estimated: 3 days</p>
+
+<h3>Installation Guide Structure</h3>
+<pre>
+docs/
+├── getting-started/
+│   ├── installation.md        # System requirements, install steps
+│   ├── quick-start.md         # 5-minute setup guide
+│   └── first-agent.md         # Creating your first agent
+├── configuration/
+│   ├── environment.md         # .env reference
+│   ├── providers.md           # AI provider setup
+│   ├── nats.md                # NATS configuration
+│   └── memory.md              # Sovereign memory tuning
+├── api-reference/
+│   ├── rest-api.md            # All HTTP endpoints
+│   ├── websocket-api.md       # Face protocol
+│   └── nats-subjects.md       # NATS message formats
+├── guides/
+│   ├── custom-tools.md        # Adding new tools
+│   ├── custom-intents.md      # Custom intent patterns
+│   ├── face-setup.md          # Android face installation
+│   └── scaling.md             # Production scaling
+└── troubleshooting/
+    ├── common-errors.md       # FAQ + solutions
+    ├── debugging.md           # Debug mode, logging
+    └── migration.md           # Version upgrade paths
+</pre>
+
+<h3>API Reference Example</h3>
+<pre>
+# REST API Reference
+
+## Health Check
+`GET /health`
+Response: `{"status": "ok", "timestamp": "..."}`
+
+## Memory Write
+`POST /memory/write`
+Body:
+```json
+{
+  "content": "string",           // Required: content to store
+  "embedding": [0.1, 0.2, ...], // Optional: custom embedding
+  "sigma": 0.5,                 // Uncertainty (0.1=certain, 2.0=vague)
+  "modality": "text",           // text|artifact|event|outcome
+  "source": "api",              // Source identifier
+  "session_id": "my-session"    // Optional: session isolation
+}
+```
+Response: `{"address": "blake3hash", "leaf_hash": "...", "root_hash": "..."}`
+
+## Memory Query
+`POST /memory/query`
+Body:
+```json
+{
+  "query_text": "search terms",
+  "top_k": 5,
+  "min_relevance": 0.01,
+  "query_sigma": 1.0
+}
+```
+
+## Swarm Decompose
+`POST /swarm/decompose?query=Your goal here`
+Response: `{"job_id": "...", "status": "decomposed", "plan": [...]}`
+</pre>
+
+<h2>6.2 Developer Documentation</h2>
+<p class="time-est">⏱ Estimated: 2 days</p>
+
+<h3>Contributing Guide Template</h3>
+<pre>
+# Contributing to Agent OS
+
+## Development Setup
+1. Fork and clone the repository
+2. Install prerequisites: Node 20+, Python 3.11+, NATS server
+3. Copy `.env.example` to `.env` and configure API keys
+4. Install dependencies:
+   ```bash
+   npm install                            # TypeScript
+   pip install -r backend/requirements.txt # Python
+   ```
+5. Start development servers:
+   ```bash
+   ./start-all.sh  # Backend + NATS + Kernel
+   ```
+
+## Code Style
+- **TypeScript**: Strict mode off (gradual adoption), ESM modules
+- **Python**: PEP 8, type hints required for public APIs
+- **Commits**: Conventional commits (feat:, fix:, docs:, refactor:)
+
+## Architecture Rules
+1. All inter-component communication via NATS or HTTP — no direct imports
+2. Memory operations must go through Sovereign Memory API
+3. High-risk tools require Witness Gate approval
+4. AI calls must use ProviderManager fallback chains
+5. All state must be checkpoint-resumable
+
+## Pull Request Process
+1. Create feature branch from `main`
+2. Write tests for new functionality
+3. Ensure `npm run check` passes
+4. Ensure Python syntax check passes
+5. Update documentation if API changes
+6. Request review from maintainers
+</pre>
+
+<h2>6.3 Publishing Strategy</h2>
+<p class="time-est">⏱ Estimated: 2 days</p>
+
+<h3>GitHub Repository Setup</h3>
+<table>
+<tr><th>Item</th><th>Action</th></tr>
+<tr><td>Repository</td><td>Create <code>github.com/your-org/agent-os</code> as public</td></tr>
+<tr><td>License</td><td>Apache 2.0 or MIT (recommended for ecosystem adoption)</td></tr>
+<tr><td>Branch protection</td><td>Require PR reviews + CI pass for <code>main</code></td></tr>
+<tr><td>Issue templates</td><td>Bug report, feature request, question templates</td></tr>
+<tr><td>README</td><td>Badges (CI, license, version), quick start, architecture diagram</td></tr>
+<tr><td>Releases</td><td>Semantic versioning with auto-generated changelogs</td></tr>
+<tr><td>GitHub Pages</td><td>Host documentation from <code>docs/</code> directory</td></tr>
+<tr><td>Container Registry</td><td>GHCR for Docker images</td></tr>
+</table>
+
+<h3>Versioning Strategy</h3>
+<pre>
+# Semantic Versioning: MAJOR.MINOR.PATCH
+
+v0.1.0 — Initial alpha (current milestone)
+  - Core kernel, memory, swarm working
+  - Worker skeleton
+
+v0.2.0 — Phase 1 Complete
+  - Full worker implementation
+  - Nerve center WebSocket server
+  - E2E swarm loop validated
+
+v0.3.0 — Phase 2 Complete
+  - Android Face app MVP
+  - Voice loop (Deepgram + ElevenLabs)
+  - Avatar integration
+
+v0.5.0 — Phase 3 Complete
+  - Production hardening
+  - Auth, circuit breakers, monitoring
+
+v1.0.0 — First Stable Release
+  - Full deployment documentation
+  - Docker Compose + K8s manifests
+  - Published packages
+</pre>
+
+<!-- ============================================================== -->
+<!-- PART 7: TESTING STRATEGY                                        -->
+<!-- ============================================================== -->
+<div class="page-break"></div>
+<h1>PART 7: Testing Strategy</h1>
+
+<h2>7.1 Unit Tests</h2>
+<p class="time-est">⏱ Estimated: 3–4 days</p>
+
+<h3>Python Tests (pytest)</h3>
+<pre>
+# tests/test_sovereign_memory.py
+import pytest
+from backend.sovereign_memory_prod import SovereignMemoryProd, GaussianMemory
+
+
+@pytest.fixture
+def memory(tmp_path):
+    SovereignMemoryProd.STORE_DIR = tmp_path / ".mem"
+    return SovereignMemoryProd(session_id="test-session")
+
+
+def test_write_and_query(memory):
+    """Write a memory and verify it can be queried."""
+    address = memory.write("TypeScript is great for agent systems", sigma=0.5)
+    assert address  # blake3 hash
+    results = memory.query(query_text="agent systems", top_k=3)
+    assert len(results) &gt; 0
+    assert any("TypeScript" in r.get("content", "") for r in results)
+
+
+def test_merkle_proof(memory):
+    """Verify Merkle proof for a written memory."""
+    address = memory.write("Test content for proof", sigma=0.3)
+    proof = memory.prove(address)
+    assert proof.valid is True
+    assert proof.address == address
+    assert proof.leaf_hash != ""
+    assert proof.root_hash != ""
+
+
+def test_gaussian_relevance():
+    """Test Gaussian kernel relevance scoring."""
+    mem = GaussianMemory.create(
+        content="test", embedding=[1.0, 0.0, 0.0], sigma=0.5,
+        modality="text", source="test", prior_leaf_hash="genesis"
+    )
+    high_relevance = mem.relevance([1.0, 0.0, 0.0], query_sigma=0.5)
+    low_relevance = mem.relevance([0.0, 1.0, 0.0], query_sigma=0.5)
+    assert high_relevance &gt; low_relevance
+    assert high_relevance &gt; 0.5
+
+
+def test_verify_integrity(memory):
+    """Write multiple memories and verify forest integrity."""
+    for i in range(5):
+        memory.write(f"Memory entry {i}", sigma=0.5)
+    result = memory.verify_all()
+    assert result.get("forest_clean") is True
+
+
+def test_session_isolation(tmp_path):
+    """Memories in different sessions don't mix."""
+    SovereignMemoryProd.STORE_DIR = tmp_path / ".mem"
+    mem_a = SovereignMemoryProd(session_id="session-a")
+    mem_b = SovereignMemoryProd(session_id="session-b")
+    mem_a.write("Secret for session A", sigma=0.3)
+    results = mem_b.query(query_text="Secret for session A", top_k=5)
+    assert len(results) == 0
+</pre>
+
+<h3>TypeScript Tests (vitest)</h3>
+<pre>
+// tests/tools.test.ts
+import { describe, it, expect, vi } from 'vitest';
+import { ToolRegistry, registry } from '../src/tools.js';
+
+describe('ToolRegistry', () =&gt; {
+  it('registers and retrieves tools', () =&gt; {
+    const reg = new ToolRegistry();
+    reg.register({
+      name: 'test_tool',
+      description: 'A test tool',
+      input_schema: { type: 'object', properties: { input: { type: 'string' } }, required: ['input'] },
+      execute: async (input) =&gt; `echoed: ${input.input}`,
+    });
+    expect(reg.get('test_tool')).toBeDefined();
+    expect(reg.get('nonexistent')).toBeUndefined();
+  });
+
+  it('filters tools by depth', () =&gt; {
+    const shallow = registry.forDepth('shallow');
+    const deep = registry.forDepth('deep');
+    // Shallow should exclude subagent and execute_bash
+    expect(shallow.find(t =&gt; t.name === 'spawn_subagent')).toBeUndefined();
+    // Deep should include everything
+    expect(deep.find(t =&gt; t.name === 'execute_bash')).toBeDefined();
+  });
+
+  it('executes read_file tool', async () =&gt; {
+    const readFile = registry.get('read_file');
+    expect(readFile).toBeDefined();
+    const result = await readFile!.execute(
+      { path: 'package.json' },
+      { sessionId: 'test', workspaceDir: process.cwd(), channel: 'test',
+        sendMessage: async () =&gt; {}, spawnSubagent: async () =&gt; '' }
+    );
+    expect(result).toContain('agent-os');
+  });
+});
+</pre>
+
+<h3>Coverage Targets</h3>
+<table>
+<tr><th>Module</th><th>Target</th><th>Critical Paths</th></tr>
+<tr><td>sovereign_memory_prod.py</td><td>90%+</td><td>write, query, prove, verify_all</td></tr>
+<tr><td>swarm.py</td><td>80%+</td><td>decompose, publish_tasks, fallback chain</td></tr>
+<tr><td>ai_client.py</td><td>85%+</td><td>Retry logic, error handling, response parsing</td></tr>
+<tr><td>tools.ts</td><td>85%+</td><td>All tool execute functions</td></tr>
+<tr><td>interruptible-loop.ts</td><td>75%+</td><td>Main loop, interrupt handling, checkpoints</td></tr>
+<tr><td>intent-engine.ts</td><td>80%+</td><td>Detection, parallel/pipeline/race execution</td></tr>
+</table>
+
+<h2>7.2 Integration Tests</h2>
+<p class="time-est">⏱ Estimated: 2–3 days</p>
+
+<h3>Component Integration Test Suite</h3>
+<pre>
+# tests/integration/test_swarm_pipeline.py
+import asyncio
+import pytest
+import httpx
+
+BACKEND = "http://localhost:8765"
+
+
+@pytest.fixture(scope="module")
+def event_loop():
+    loop = asyncio.new_event_loop()
+    yield loop
+    loop.close()
+
+
+@pytest.mark.asyncio
+async def test_health_endpoint():
+    async with httpx.AsyncClient() as client:
+        resp = await client.get(f"{BACKEND}/health")
+        assert resp.status_code == 200
+        data = resp.json()
+        assert data["status"] == "ok"
+
+
+@pytest.mark.asyncio
+async def test_memory_write_query_prove_cycle():
+    """Full memory lifecycle: write → query → prove."""
+    async with httpx.AsyncClient(timeout=10.0) as client:
+        # Write
+        write_resp = await client.post(f"{BACKEND}/memory/write", json={
+            "content": "Integration test memory entry",
+            "sigma": 0.5,
+            "modality": "text",
+            "source": "integration_test"
+        })
+        assert write_resp.status_code == 200
+        address = write_resp.json()["address"]
+
+        # Query
+        query_resp = await client.post(f"{BACKEND}/memory/query", json={
+            "query_text": "integration test",
+            "top_k": 3
+        })
+        assert query_resp.status_code == 200
+
+        # Prove
+        prove_resp = await client.get(f"{BACKEND}/memory/prove/{address}")
+        assert prove_resp.status_code == 200
+        proof = prove_resp.json()
+        assert proof["valid"] is True
+
+
+@pytest.mark.asyncio
+async def test_provider_listing():
+    async with httpx.AsyncClient() as client:
+        resp = await client.get(f"{BACKEND}/providers")
+        assert resp.status_code == 200
+        providers = resp.json()["providers"]
+        provider_ids = [p["id"] for p in providers]
+        assert "nvidia" in provider_ids
+        assert "ollama" in provider_ids
+        assert "anthropic" in provider_ids
+
+
+@pytest.mark.asyncio
+async def test_healing_check():
+    async with httpx.AsyncClient(timeout=15.0) as client:
+        resp = await client.post(f"{BACKEND}/healing/check")
+        assert resp.status_code == 200
+        data = resp.json()
+        assert "score" in data
+        assert data["score"] &gt;= 0
+</pre>
+
+<h2>7.3 Performance Tests</h2>
+<p class="time-est">⏱ Estimated: 2 days</p>
+
+<h3>Load Testing Script</h3>
+<pre>
+# tests/performance/load_test.py
+import asyncio
+import time
+import statistics
+import httpx
+
+BACKEND = "http://localhost:8765"
+
+
+async def memory_write_benchmark(n: int = 100):
+    """Benchmark memory write throughput."""
+    times = []
+    async with httpx.AsyncClient(timeout=30.0) as client:
+        for i in range(n):
+            start = time.monotonic()
+            resp = await client.post(f"{BACKEND}/memory/write", json={
+                "content": f"Benchmark memory entry {i}: {'x' * 500}",
+                "sigma": 0.5,
+                "source": "benchmark"
+            })
+            elapsed = (time.monotonic() - start) * 1000
+            times.append(elapsed)
+            assert resp.status_code == 200
+
+    print(f"\n=== Memory Write Benchmark ({n} writes) ===")
+    print(f"  Mean:   {statistics.mean(times):.1f} ms")
+    print(f"  Median: {statistics.median(times):.1f} ms")
+    print(f"  P95:    {sorted(times)[int(n * 0.95)]:.1f} ms")
+    print(f"  P99:    {sorted(times)[int(n * 0.99)]:.1f} ms")
+    print(f"  Total:  {sum(times):.0f} ms")
+    print(f"  RPS:    {n / (sum(times) / 1000):.1f}")
+
+
+async def concurrent_query_benchmark(n: int = 50, concurrency: int = 10):
+    """Benchmark memory query under concurrency."""
+    # Seed some data first
+    async with httpx.AsyncClient() as client:
+        for i in range(20):
+            await client.post(f"{BACKEND}/memory/write", json={
+                "content": f"Topic {i}: AI, machine learning, neural networks, transformers",
+                "sigma": 0.5
+            })
+
+    times = []
+    semaphore = asyncio.Semaphore(concurrency)
+
+    async def query_once(i):
+        async with semaphore:
+            start = time.monotonic()
+            async with httpx.AsyncClient(timeout=15.0) as client:
+                await client.post(f"{BACKEND}/memory/query", json={
+                    "query_text": f"AI topic {i % 5}",
+                    "top_k": 5
+                })
+            return (time.monotonic() - start) * 1000
+
+    tasks = [query_once(i) for i in range(n)]
+    times = await asyncio.gather(*tasks)
+
+    print(f"\n=== Query Benchmark ({n} queries, concurrency={concurrency}) ===")
+    print(f"  Mean:   {statistics.mean(times):.1f} ms")
+    print(f"  P95:    {sorted(times)[int(n * 0.95)]:.1f} ms")
+    print(f"  Total:  {sum(times) / concurrency:.0f} ms (wall clock)")
+
+
+async def main():
+    await memory_write_benchmark(100)
+    await concurrent_query_benchmark(50, 10)
+
+
+asyncio.run(main())
+</pre>
+
+<h3>Benchmark Targets</h3>
+<table>
+<tr><th>Operation</th><th>Target (p95)</th><th>Minimum Acceptable</th></tr>
+<tr><td>Memory write</td><td>&lt; 50ms</td><td>&lt; 200ms</td></tr>
+<tr><td>Memory query (top-5)</td><td>&lt; 100ms</td><td>&lt; 500ms</td></tr>
+<tr><td>Merkle prove</td><td>&lt; 20ms</td><td>&lt; 100ms</td></tr>
+<tr><td>Health check</td><td>&lt; 30ms</td><td>&lt; 100ms</td></tr>
+<tr><td>Swarm decompose</td><td>&lt; 15s</td><td>&lt; 30s (depends on AI provider)</td></tr>
+<tr><td>Worker task processing</td><td>&lt; 30s</td><td>&lt; 60s</td></tr>
+</table>
+
+<!-- ============================================================== -->
+<!-- PART 8: MAINTENANCE & EVOLUTION                                 -->
+<!-- ============================================================== -->
+<div class="page-break"></div>
+<h1>PART 8: Maintenance &amp; Evolution</h1>
+
+<h2>8.1 Monitoring &amp; Alerts</h2>
+
+<h3>Alert Configuration</h3>
+<table>
+<tr><th>Alert</th><th>Condition</th><th>Severity</th><th>Action</th></tr>
+<tr><td>Backend Down</td><td><code>/health</code> fails 3x consecutive</td><td><span class="badge badge-red">Critical</span></td><td>Page on-call, auto-restart</td></tr>
+<tr><td>NATS Unreachable</td><td>Connection refused on 4222</td><td><span class="badge badge-red">Critical</span></td><td>Restart NATS, check disk</td></tr>
+<tr><td>Health Score Low</td><td>Score &lt; 40 for &gt; 5 min</td><td><span class="badge badge-yellow">Warning</span></td><td>Investigate, auto-heal</td></tr>
+<tr><td>Memory Integrity</td><td><code>forest_clean = false</code></td><td><span class="badge badge-red">Critical</span></td><td>Halt writes, investigate</td></tr>
+<tr><td>Worker Crash Loop</td><td>Worker restarts &gt; 5 in 10 min</td><td><span class="badge badge-yellow">Warning</span></td><td>Check logs, reduce load</td></tr>
+<tr><td>AI Provider Down</td><td>All providers fail for task type</td><td><span class="badge badge-yellow">Warning</span></td><td>Check API keys, fallback</td></tr>
+<tr><td>Disk &gt; 90%</td><td>psutil disk check</td><td><span class="badge badge-yellow">Warning</span></td><td>Prune old memories, expand</td></tr>
+<tr><td>Queue Depth High</td><td>NATS pending &gt; 200</td><td><span class="badge badge-blue">Info</span></td><td>Scale workers</td></tr>
+</table>
+
+<h2>8.2 Backup &amp; Recovery</h2>
+
+<h3>Backup Strategy</h3>
+<pre>
+#!/bin/bash
+# scripts/backup.sh — Automated backup script
+
+BACKUP_DIR="/opt/agent-os/backups"
+TIMESTAMP=$(date +%Y%m%d_%H%M%S)
+BACKUP_PATH="${BACKUP_DIR}/backup_${TIMESTAMP}"
+
+mkdir -p "$BACKUP_PATH"
+
+# 1. Backup sovereign memory
+cp -r .sovereign_memory_prod/ "$BACKUP_PATH/memory/"
+
+# 2. Backup NATS JetStream data
+nats-server --signal ldm  # Lazy data move (if using file store)
+cp -r /var/lib/nats/jetstream/ "$BACKUP_PATH/nats/" 2>/dev/null || true
+
+# 3. Backup configuration
+cp .env "$BACKUP_PATH/"
+cp memory_config.yaml "$BACKUP_PATH/"
+
+# 4. Create tarball
+tar -czf "${BACKUP_PATH}.tar.gz" -C "$BACKUP_DIR" "backup_${TIMESTAMP}"
+rm -rf "$BACKUP_PATH"
+
+# 5. Rotate: keep last 30 backups
+ls -1t "${BACKUP_DIR}"/backup_*.tar.gz | tail -n +31 | xargs rm -f 2>/dev/null
+
+echo "Backup created: ${BACKUP_PATH}.tar.gz"
+</pre>
+
+<h3>Recovery Procedure</h3>
+<ol>
+<li>Stop all services: <code>systemctl stop agent-os-kernel agent-os-backend nats</code></li>
+<li>Extract backup: <code>tar -xzf backup_TIMESTAMP.tar.gz</code></li>
+<li>Restore memory: <code>cp -r backup/memory/ .sovereign_memory_prod/</code></li>
+<li>Restore config: <code>cp backup/.env backup/memory_config.yaml .</code></li>
+<li>Start services: <code>systemctl start nats agent-os-backend agent-os-kernel</code></li>
+<li>Verify: <code>curl http://localhost:8765/memory/verify</code></li>
+</ol>
+
+<h2>8.3 Update Strategy</h2>
+
+<h3>Rolling Update Process</h3>
+<ol>
+<li><strong>Pre-flight checks:</strong> Run full test suite, verify backup exists</li>
+<li><strong>Backend update:</strong> Deploy new backend with <code>kubectl rollout</code> (zero-downtime)</li>
+<li><strong>Kernel update:</strong> Rolling restart of workers (NATS queues buffer during restart)</li>
+<li><strong>Memory migration:</strong> If schema changes, run migration script before backend update</li>
+<li><strong>Post-deploy verification:</strong> Run smoke tests + health checks</li>
+<li><strong>Rollback plan:</strong> <code>kubectl rollout undo deployment/backend -n agent-os</code></li>
+</ol>
+
+<h2>8.4 Feature Roadmap</h2>
+
+<table>
+<tr><th>Quarter</th><th>Feature</th><th>Priority</th><th>Description</th></tr>
+<tr><td>Q2 2026</td><td>PostgreSQL + pgvector migration</td><td><span class="badge badge-red">High</span></td><td>Replace JSON file storage with proper vector database for scalability</td></tr>
+<tr><td>Q2 2026</td><td>Multi-agent collaboration</td><td><span class="badge badge-red">High</span></td><td>Allow multiple agent instances to share memory and coordinate tasks</td></tr>
+<tr><td>Q3 2026</td><td>Plugin system</td><td><span class="badge badge-yellow">Medium</span></td><td>Hot-loadable tool plugins with sandboxed execution</td></tr>
+<tr><td>Q3 2026</td><td>Web dashboard</td><td><span class="badge badge-yellow">Medium</span></td><td>Real-time monitoring UI with task visualization, memory browser, and system health</td></tr>
+<tr><td>Q3 2026</td><td>Multi-modal memory</td><td><span class="badge badge-yellow">Medium</span></td><td>Image, audio, and video memory with embedding support</td></tr>
+<tr><td>Q4 2026</td><td>Federated memory</td><td><span class="badge badge-blue">Low</span></td><td>Distributed sovereign memory across multiple nodes with consensus</td></tr>
+<tr><td>Q4 2026</td><td>iOS Face app</td><td><span class="badge badge-yellow">Medium</span></td><td>iOS companion app with accessibility integration</td></tr>
+<tr><td>Q1 2027</td><td>Rust compute acceleration</td><td><span class="badge badge-blue">Low</span></td><td>Move hot paths (embeddings, hashing, search) to Rust FFI</td></tr>
+</table>
+
+<!-- ============================================================== -->
+<!-- APPENDIX                                                        -->
+<!-- ============================================================== -->
+<div class="page-break"></div>
+<h1>Appendix</h1>
+
+<h2>A. Environment Variables Reference</h2>
+<table>
+<tr><th>Variable</th><th>Default</th><th>Required</th><th>Description</th></tr>
+<tr><td><code>ANTHROPIC_API_KEY</code></td><td>—</td><td>Optional*</td><td>Anthropic Claude API key</td></tr>
+<tr><td><code>ANTHROPIC_MODEL</code></td><td><code>claude-sonnet-4-5</code></td><td>No</td><td>Default Anthropic model</td></tr>
+<tr><td><code>SOVEREIGN_MEMORY_URL</code></td><td><code>http://localhost:8765</code></td><td>No</td><td>Backend API URL</td></tr>
+<tr><td><code>NATS_URL</code></td><td><code>nats://localhost:4222</code></td><td>No</td><td>NATS server URL</td></tr>
+<tr><td><code>NVIDIA_API_KEY</code></td><td>—</td><td>Optional*</td><td>NVIDIA NIM API key</td></tr>
+<tr><td><code>OLLAMA_URL</code></td><td><code>https://api.ollama.com</code></td><td>No</td><td>Ollama API base URL</td></tr>
+<tr><td><code>OLLAMA_API_KEY</code></td><td>—</td><td>Optional*</td><td>Ollama cloud API key</td></tr>
+<tr><td><code>WITNESS_AUTO_APPROVE</code></td><td><code>true</code></td><td>No</td><td>Auto-approve witness gate (disable in prod)</td></tr>
+<tr><td><code>MAX_WORKERS</code></td><td><code>3</code></td><td>No</td><td>Number of worker threads</td></tr>
+<tr><td><code>DEEPGRAM_KEY</code></td><td>—</td><td>For voice</td><td>Deepgram STT API key</td></tr>
+<tr><td><code>ELEVENLABS_KEY</code></td><td>—</td><td>For voice</td><td>ElevenLabs TTS API key</td></tr>
+<tr><td><code>AUTH_SECRET</code></td><td><code>change-me</code></td><td>In prod</td><td>JWT signing secret</td></tr>
+<tr><td><code>WS_PORT</code></td><td><code>9090</code></td><td>No</td><td>Nerve center WebSocket port</td></tr>
+<tr><td><code>NERVE_AUTH_TOKEN</code></td><td>—</td><td>In prod</td><td>Face connection auth token</td></tr>
+</table>
+<p><em>* At least one AI provider API key is required for swarm decomposition.</em></p>
+
+<h2>B. Phase Timeline Summary</h2>
+<table>
+<tr><th>Phase</th><th>Scope</th><th>Estimated Duration</th><th>Dependencies</th></tr>
+<tr><td><strong>Phase 1:</strong> Core Functionality</td><td>Workers, E2E loop, Nerve Center</td><td>1–2 weeks</td><td>Current codebase</td></tr>
+<tr><td><strong>Phase 2:</strong> Mobile Interface</td><td>Android Face, Voice Loop, Avatar</td><td>2–3 weeks</td><td>Phase 1 complete</td></tr>
+<tr><td><strong>Phase 3:</strong> Reliability</td><td>Self-healing, Logging, Security</td><td>2–3 weeks</td><td>Phase 1 complete</td></tr>
+<tr><td><strong>Phase 4:</strong> Going Live</td><td>Docker, K8s, CI/CD, Scaling</td><td>1–2 weeks</td><td>Phase 3 complete</td></tr>
+<tr><td><strong>Phase 5:</strong> Distribution</td><td>Docs, Publishing, Community</td><td>1–2 weeks</td><td>Phase 4 complete</td></tr>
+<tr><td colspan="2"><strong>Total estimated:</strong></td><td colspan="2"><strong>7–12 weeks</strong> to v1.0.0 stable release</td></tr>
+</table>
+
+<div class="box box-success" style="margin-top: 30px;">
+<h4 style="margin-top:0;">📌 Key Takeaway</h4>
+<p>Agent OS has a solid foundation with working sovereign memory, swarm decomposition, multi-provider AI routing, and an interruptible agent loop. The primary gaps are: <strong>(1)</strong> completing the worker task execution pipeline, <strong>(2)</strong> building the mobile Face interface, and <strong>(3)</strong> production hardening (auth, monitoring, deployment). Following this roadmap phase-by-phase will systematically close every gap and deliver a production-ready autonomous agent platform.</p>
+</div>
+
+<p style="text-align:center; color:#888; margin-top:40px; font-size:10px;">
+— End of Document —<br>
+Agent OS Roadmap to Production v1.0.0 | Generated April 16, 2026
+</p>
+
+</body>
+</html>
