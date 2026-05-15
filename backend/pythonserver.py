@@ -12,8 +12,11 @@ from self_healing import SelfHealingEngine
 from swarm import SwarmOrchestrator
 from self_healing_patch import patch_self_healing
 from swarm_health_checks import add_swarm_checks
+from integrations.self_healing_patch import patch_enhanced_self_healing
+from integrations.reasoning_engine import reason_about_input, predict_intent, analyze_temporal, assess_cognitive_load, rank_tasks
 from providers import ProviderManager
 from model_router import ModelRouter
+from stewardship import get_steward, StewardshipLayer
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -52,9 +55,11 @@ app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_credentials=True, 
 _memory_instances: dict[str, SovereignMemoryProd] = {}
 _healing_engine = SelfHealingEngine()
 patch_self_healing(_healing_engine)
+patch_enhanced_self_healing(_healing_engine)
 _swarm = SwarmOrchestrator()
 _provider_manager = ProviderManager()
 _model_router = ModelRouter(_provider_manager)
+_steward = get_steward()
 
 
 def get_memory(session_id: str = None) -> SovereignMemoryProd:
@@ -226,6 +231,131 @@ async def route_model(request: RouteRequest):
             detail=f"No available model for task type '{request.task_type}'",
         )
     return {"routing": result, "task_type": request.task_type}
+
+
+# ---------------------------------------------------------------------------
+# Stewardship routes
+# ---------------------------------------------------------------------------
+
+class EvaluateActionRequest(BaseModel):
+    agent_id: str = "default"
+    action: dict
+    user_values: Optional[dict] = None
+
+
+class TrashRequest(BaseModel):
+    file_path: str
+    action: str = "delete"
+    reason: str = ""
+    agent_id: str = "system"
+
+
+@app.post("/stewardship/evaluate")
+async def stewardship_evaluate(request: EvaluateActionRequest):
+    """Evaluate an action against the 5 constitutional missions."""
+    return _steward.evaluate_action(request.agent_id, request.action, request.user_values)
+
+
+@app.get("/stewardship/missions")
+async def stewardship_missions():
+    """Return the 5 constitutional missions."""
+    return {"missions": _steward.get_missions()}
+
+
+@app.get("/stewardship/audit")
+async def stewardship_audit(limit: int = 50):
+    """Return the hash-chained audit log."""
+    return {"entries": _steward.get_audit_log(limit)}
+
+
+@app.get("/stewardship/audit/verify")
+async def stewardship_verify_chain():
+    """Verify audit log hash-chain integrity."""
+    return _steward.verify_audit_chain()
+
+
+@app.get("/stewardship/alignment")
+async def stewardship_alignment():
+    """Get alignment health report."""
+    return _steward.get_alignment_report()
+
+
+@app.post("/stewardship/trash")
+async def stewardship_trash(request: TrashRequest):
+    """Move a file to trash instead of deleting."""
+    try:
+        item = _steward.trash_file(request.file_path, request.action, request.reason, request.agent_id)
+        from dataclasses import asdict
+        return asdict(item)
+    except FileNotFoundError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+
+
+@app.get("/stewardship/trash")
+async def stewardship_list_trash():
+    """List items in trash."""
+    return {"items": _steward.list_trash()}
+
+
+@app.post("/stewardship/trash/{item_id}/restore")
+async def stewardship_restore(item_id: str):
+    """Restore an item from trash."""
+    return _steward.restore_from_trash(item_id)
+
+
+@app.get("/stewardship/metrics")
+async def stewardship_metrics():
+    """Get operational cost metrics."""
+    return _steward.get_operational_metrics()
+
+
+# ---------------------------------------------------------------------------
+# Reasoning routes (L1 + L4 + L11)
+# ---------------------------------------------------------------------------
+
+class ReasoningRequest(BaseModel):
+    message: str
+    message_history: Optional[List[str]] = None
+
+
+class RankTasksRequest(BaseModel):
+    tasks: List[str]
+
+
+@app.post("/reasoning/analyze")
+async def reasoning_analyze(request: ReasoningRequest):
+    """Run full reasoning pipeline (L1 intent + L4 temporal + L11 cognitive load)."""
+    return reason_about_input(request.message, request.message_history)
+
+
+@app.post("/reasoning/intent")
+async def reasoning_intent(request: ReasoningRequest):
+    """L1: Predict user intent."""
+    return predict_intent(request.message)
+
+
+@app.post("/reasoning/temporal")
+async def reasoning_temporal(request: ReasoningRequest):
+    """L4: Analyze temporal constraints and priority."""
+    return analyze_temporal(request.message)
+
+
+@app.post("/reasoning/cognitive-load")
+async def reasoning_cognitive_load(request: ReasoningRequest):
+    """L11: Assess cognitive load and recommend verbosity."""
+    return assess_cognitive_load(request.message, request.message_history)
+
+
+@app.post("/reasoning/rank-tasks")
+async def reasoning_rank_tasks(request: RankTasksRequest):
+    """Rank tasks by temporal priority."""
+    return {"ranked_tasks": rank_tasks(request.tasks)}
+
+
+@app.get("/healing/survival-metrics")
+async def healing_survival_metrics(limit: int = 100):
+    """Get survival metrics tracked by enhanced self-healing."""
+    return {"metrics": _healing_engine.get_survival_metrics(limit)}
 
 
 if __name__ == "__main__":
